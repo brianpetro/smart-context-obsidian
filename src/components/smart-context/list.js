@@ -52,7 +52,10 @@ export function build_html() {
         <div class="sc-contexts-dashboard-title">Smart Context</div>
         <div class="sc-contexts-dashboard-subtitle">Named contexts</div>
       </div>
-      <button class="help" type="button" aria-label="Help"></button>
+      <div class="sc-contexts-dashboard-actions">
+        <button class="sc-contexts-dashboard-new mod-cta" type="button">New context</button>
+        <button class="help" type="button" aria-label="Help"></button>
+      </div>
     </div>
     <div class="${DASHBOARD_LIST_CLASS}"></div>
   </div>`;
@@ -92,6 +95,30 @@ export async function post_process(smart_contexts, container, params = {}) {
   const disposers = [];
   const list_el = container.querySelector(`.${DASHBOARD_LIST_CLASS}`);
   const env = smart_contexts?.env;
+
+  const new_context_btn = container.querySelector('.sc-contexts-dashboard-new');
+  const open_new_context = async () => {
+    if (!new_context_btn || new_context_btn.disabled) return;
+    new_context_btn.disabled = true;
+    try {
+      const ctx = smart_contexts.new_context({}, { add_items: [] });
+      const view = await ctx.actions.context_open_builder_view({
+        event_source: 'smart_context_dashboard.new_context',
+      });
+      if (!view) throw new Error('Context review view did not open.');
+    } catch (error) {
+      env.events.emit('notification:error', {
+        level: 'error',
+        message: 'Could not open a new context.',
+        details: error?.message || String(error),
+        event_source: 'smart_context_dashboard.new_context',
+      });
+    } finally {
+      new_context_btn.disabled = false;
+    }
+  };
+  new_context_btn?.addEventListener('click', open_new_context);
+  disposers.push(() => new_context_btn?.removeEventListener('click', open_new_context));
 
   const help_btn = container.querySelector('button.help');
   setIcon(help_btn, 'help-circle');

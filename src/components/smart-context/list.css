@@ -20,11 +20,18 @@
 
 .sc-contexts-dashboard .top-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--size-4-3);
   max-width: 760px;
   margin: 0 auto var(--size-4-4);
+}
+
+.sc-contexts-dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
 }
 
 .sc-contexts-dashboard-heading {
