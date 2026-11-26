@@ -65,3 +65,6 @@ Improved: enhance environment exclusion handling in context builder tree with vi
 
 
 feat: enhance onload sequence by registering ribbon actions before initializing (resolved: preserve ribbon icon ordering)
+
+
+Added: new context button to contexts list view
