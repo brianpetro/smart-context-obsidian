@@ -134,6 +134,8 @@ Learn more about [file nav actions](https://smartconnections.app/smart-context/f
 
 Builder is for reviewing, trimming, and saving context before copying.
 
+The named Contexts list, Builder, and Context review view show a lock icon only when locked, with an accessible state label. Use **Lock direct updates** or **Unlock direct updates** in its actions menu (the Builder uses **More context actions**). The lock requires external `smart_context_update` requests to use a reviewed proposal; your Builder edits and approved Inbox proposals remain available. This changes only the saved lock flag, not the Context definition.
+
 ![context-builder-source-to-context-editorial-hero-reviewed-1280x720-2026-07-29](images/context-builder-source-to-context-editorial-hero-reviewed-1280x720-2026-07-29.png)
 
 Use Builder when:

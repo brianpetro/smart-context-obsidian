@@ -6,7 +6,7 @@ import {
   persist_context_description,
 } from '../../utils/actions_utils.js';
 
-export const version = '3.1.6';
+export const version = '3.1.9';
 
 const DASHBOARD_ITEM_CLASS = 'sc-contexts-dashboard-item';
 const delete_confirm_state_class = 'is-delete-confirm';
@@ -21,6 +21,7 @@ export function build_html(ctx, opts = {}) {
     <div class="${DASHBOARD_ITEM_CLASS}" data-context-key="${ctx?.data?.key || ''}">
       <div class="sc-contexts-dashboard-item-header" tabindex="0" aria-label="${opts.display_name || ctx.name}">
         <button class="clickable-icon sc-contexts-dashboard-menu" type="button" aria-label="Actions for ${opts.display_name || ctx.name}"></button>
+        <span class="sc-contexts-dashboard-lock" role="img" aria-live="polite" hidden></span>
         <div class="sc-contexts-dashboard-item-copy">
           <span class="sc-contexts-dashboard-name">${opts.display_name || ctx.name}</span>
           <button class="sc-contexts-dashboard-description-preview" type="button" aria-expanded="false"></button>
@@ -157,6 +158,14 @@ async function post_process(ctx, container, opts = {}) {
     }
   };
 
+  const render_lock = () => {
+    const locked = ctx.data.locked === true;
+    const status = container.querySelector('.sc-contexts-dashboard-lock');
+    status.hidden = !locked;
+    setIcon(status, 'lock');
+    status.setAttribute('aria-label', 'Direct updates locked');
+  };
+
   const set_editing_description = (next_state, params = {}) => {
     const next = Boolean(next_state);
     if (next === is_editing_description) {
@@ -217,6 +226,7 @@ async function post_process(ctx, container, opts = {}) {
   };
 
   render_description();
+  render_lock();
 
   const delete_context = (params = {}) => {
     if (typeof ctx?.actions?.context_delete_context === 'function') {
@@ -504,6 +514,7 @@ async function post_process(ctx, container, opts = {}) {
   const update_context_details = () => {
     update_count();
     render_description();
+    render_lock();
   };
   const rename_handler = (payload) => {
     const name_span = container.querySelector('.sc-contexts-dashboard-name');

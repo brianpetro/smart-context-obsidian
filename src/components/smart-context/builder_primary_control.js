@@ -4,7 +4,7 @@ import {
   render_btn_help,
 } from 'obsidian-smart-env/src/utils/smart-context/copy_actions.js';
 
-export const version = '3.1.3';
+export const version = '3.1.6';
 
 export function build_html() {
   return '<div class="sc-context-builder-ui-primary-control"></div>';
@@ -46,6 +46,16 @@ export function post_process(ctx, container, params = {}) {
     container.replaceChildren();
     container.dataset.intent = state.intent;
     container.dataset.mode = state.mode;
+
+    const locked = ctx.data.locked === true;
+    const lock_status = document.createElement('span');
+    lock_status.className = 'sc-context-builder-ui-chip';
+    lock_status.hidden = !locked;
+    setIcon(lock_status, 'lock');
+    lock_status.setAttribute('role', 'img');
+    lock_status.setAttribute('aria-label', 'Direct updates locked');
+    lock_status.dataset.contextLock = String(locked);
+    container.appendChild(lock_status);
 
     const primary_group = document.createElement('div');
     primary_group.className = 'sc-context-builder-ui-primary-group';

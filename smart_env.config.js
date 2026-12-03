@@ -25,6 +25,7 @@ import { context_open_codeblock_builder as context_open_codeblock_builder_action
 import { context_open_codeblock_help as context_open_codeblock_help_action, menus as context_open_codeblock_help_action_menus } from './src/actions/context/open_codeblock_help.js';
 import { context_open_copy_depth_selector as context_open_copy_depth_selector_action, display_name as context_open_copy_depth_selector_action_display_name, action_scope as context_open_copy_depth_selector_action_action_scope, menus as context_open_copy_depth_selector_action_menus } from './src/actions/context/open_copy_depth_selector.js';
 import { context_parse_codeblock as context_parse_codeblock_action } from './src/actions/context/parse_codeblock.js';
+import { context_toggle_lock as context_toggle_lock_action, display_name as context_toggle_lock_action_display_name, action_scope as context_toggle_lock_action_action_scope, tool as context_toggle_lock_action_tool, menus as context_toggle_lock_action_menus, version as context_toggle_lock_action_version } from './src/actions/context/toggle_lock.js';
 import { env_copy_folder_to_clipboard as env_copy_folder_to_clipboard_action, commands as env_copy_folder_to_clipboard_action_commands, menus as env_copy_folder_to_clipboard_action_menus } from './src/actions/env/copy_folder_to_clipboard.js';
 import { env_copy_selected_folders_to_clipboard as env_copy_selected_folders_to_clipboard_action, menus as env_copy_selected_folders_to_clipboard_action_menus } from './src/actions/env/copy_selected_folders_to_clipboard.js';
 import { env_copy_selected_notes_to_clipboard as env_copy_selected_notes_to_clipboard_action, menus as env_copy_selected_notes_to_clipboard_action_menus } from './src/actions/env/copy_selected_notes_to_clipboard.js';
@@ -52,7 +53,7 @@ export const smart_env_config = {
   },
   components: {
     context_codeblock: { render: context_codeblock_component, version: context_codeblock_component_version },
-    smart_context_actions: { render: smart_context_actions_component, version: "3.1.3" },
+    smart_context_actions: { render: smart_context_actions_component, version: "3.1.5" },
     smart_context_builder: { render: smart_context_builder_component, version: smart_context_builder_component_version },
     smart_context_builder_primary_control: { render: smart_context_builder_primary_control_component, version: smart_context_builder_primary_control_component_version },
     smart_context_builder_summary: { render: smart_context_builder_summary_component, version: smart_context_builder_summary_component_version },
@@ -61,32 +62,33 @@ export const smart_env_config = {
     smart_context_list: { render: smart_context_list_component, version: smart_context_list_component_version },
     smart_context_list_item: { render: smart_context_list_item_component, version: smart_context_list_item_component_version },
     smart_context_rules_list: { render: smart_context_rules_list_component, version: smart_context_rules_list_component_version },
-    smart_context_settings_tab: { render: smart_context_settings_tab_component, version: "3.1.3" }
+    smart_context_settings_tab: { render: smart_context_settings_tab_component, version: "3.1.5" }
   },
   actions: {
     connections_list_send_to_context: { action: connections_list_send_to_context_action, menus: connections_list_send_to_context_action_menus, version: connections_list_send_to_context_action_version },
-    context_convert_to_named: { action: context_convert_to_named_action, menus: context_convert_to_named_action_menus, version: "3.1.3" },
-    context_copy_at_depth: { action: context_copy_at_depth_action, display_name: context_copy_at_depth_action_display_name, action_scope: context_copy_at_depth_action_action_scope, menus: context_copy_at_depth_action_menus, version: "3.1.3" },
-    context_delete_context: { action: context_delete_context_action, menus: context_delete_context_action_menus, version: "3.1.3" },
-    context_make_copy: { action: context_make_copy_action, menus: context_make_copy_action_menus, version: "3.1.3" },
-    context_open_builder: { action: context_open_builder_action, menus: context_open_builder_action_menus, version: "3.1.3" },
-    context_open_builder_view: { action: context_open_builder_view_action, menus: context_open_builder_view_action_menus, version: "3.1.3" },
-    context_open_codeblock_builder: { action: context_open_codeblock_builder_action, menus: context_open_codeblock_builder_action_menus, version: "3.1.3" },
-    context_open_codeblock_help: { action: context_open_codeblock_help_action, menus: context_open_codeblock_help_action_menus, version: "3.1.3" },
-    context_open_copy_depth_selector: { action: context_open_copy_depth_selector_action, display_name: context_open_copy_depth_selector_action_display_name, action_scope: context_open_copy_depth_selector_action_action_scope, menus: context_open_copy_depth_selector_action_menus, version: "3.1.3" },
-    context_parse_codeblock: { action: context_parse_codeblock_action, version: "3.1.3" },
-    env_copy_folder_to_clipboard: { action: env_copy_folder_to_clipboard_action, commands: env_copy_folder_to_clipboard_action_commands, menus: env_copy_folder_to_clipboard_action_menus, version: "3.1.3" },
-    env_copy_selected_folders_to_clipboard: { action: env_copy_selected_folders_to_clipboard_action, menus: env_copy_selected_folders_to_clipboard_action_menus, version: "3.1.3" },
-    env_copy_selected_notes_to_clipboard: { action: env_copy_selected_notes_to_clipboard_action, menus: env_copy_selected_notes_to_clipboard_action_menus, version: "3.1.3" },
-    env_open_file_selection_in_context_builder: { action: env_open_file_selection_in_context_builder_action, menus: env_open_file_selection_in_context_builder_action_menus, version: "3.1.3" },
-    env_open_folder_in_context_builder: { action: env_open_folder_in_context_builder_action, menus: env_open_folder_in_context_builder_action_menus, version: "3.1.3" },
+    context_convert_to_named: { action: context_convert_to_named_action, menus: context_convert_to_named_action_menus, version: "3.1.5" },
+    context_copy_at_depth: { action: context_copy_at_depth_action, display_name: context_copy_at_depth_action_display_name, action_scope: context_copy_at_depth_action_action_scope, menus: context_copy_at_depth_action_menus, version: "3.1.5" },
+    context_delete_context: { action: context_delete_context_action, menus: context_delete_context_action_menus, version: "3.1.5" },
+    context_make_copy: { action: context_make_copy_action, menus: context_make_copy_action_menus, version: "3.1.5" },
+    context_open_builder: { action: context_open_builder_action, menus: context_open_builder_action_menus, version: "3.1.5" },
+    context_open_builder_view: { action: context_open_builder_view_action, menus: context_open_builder_view_action_menus, version: "3.1.5" },
+    context_open_codeblock_builder: { action: context_open_codeblock_builder_action, menus: context_open_codeblock_builder_action_menus, version: "3.1.5" },
+    context_open_codeblock_help: { action: context_open_codeblock_help_action, menus: context_open_codeblock_help_action_menus, version: "3.1.5" },
+    context_open_copy_depth_selector: { action: context_open_copy_depth_selector_action, display_name: context_open_copy_depth_selector_action_display_name, action_scope: context_open_copy_depth_selector_action_action_scope, menus: context_open_copy_depth_selector_action_menus, version: "3.1.5" },
+    context_parse_codeblock: { action: context_parse_codeblock_action, version: "3.1.5" },
+    context_toggle_lock: { action: context_toggle_lock_action, display_name: context_toggle_lock_action_display_name, action_scope: context_toggle_lock_action_action_scope, tool: context_toggle_lock_action_tool, menus: context_toggle_lock_action_menus, version: context_toggle_lock_action_version },
+    env_copy_folder_to_clipboard: { action: env_copy_folder_to_clipboard_action, commands: env_copy_folder_to_clipboard_action_commands, menus: env_copy_folder_to_clipboard_action_menus, version: "3.1.5" },
+    env_copy_selected_folders_to_clipboard: { action: env_copy_selected_folders_to_clipboard_action, menus: env_copy_selected_folders_to_clipboard_action_menus, version: "3.1.5" },
+    env_copy_selected_notes_to_clipboard: { action: env_copy_selected_notes_to_clipboard_action, menus: env_copy_selected_notes_to_clipboard_action_menus, version: "3.1.5" },
+    env_open_file_selection_in_context_builder: { action: env_open_file_selection_in_context_builder_action, menus: env_open_file_selection_in_context_builder_action_menus, version: "3.1.5" },
+    env_open_folder_in_context_builder: { action: env_open_folder_in_context_builder_action, menus: env_open_folder_in_context_builder_action_menus, version: "3.1.5" },
     lookup_list_send_to_smart_context: { action: lookup_list_send_to_smart_context_action, menus: lookup_list_send_to_smart_context_action_menus, version: lookup_list_send_to_smart_context_action_version },
-    smart_contexts_insert_codeblock: { action: smart_contexts_insert_codeblock_action, commands: smart_contexts_insert_codeblock_action_commands, version: "3.1.3" },
-    smart_contexts_open_dashboard: { action: smart_contexts_open_dashboard_action, commands: smart_contexts_open_dashboard_action_commands, ribbon_icons: smart_contexts_open_dashboard_action_ribbon_icons, menus: smart_contexts_open_dashboard_action_menus, version: "3.1.3" },
-    smart_contexts_open_new: { action: smart_contexts_open_new_action, commands: smart_contexts_open_new_action_commands, ribbon_icons: smart_contexts_open_new_action_ribbon_icons, version: "3.1.3" },
-    smart_contexts_open_onboarding: { action: smart_contexts_open_onboarding_action, commands: smart_contexts_open_onboarding_action_commands, menus: smart_contexts_open_onboarding_action_menus, version: "3.1.3" },
-    source_copy_current: { action: source_copy_current_action, commands: source_copy_current_action_commands, version: "3.1.3" },
-    source_get_context: { action: source_get_context_action, version: "3.1.3" },
-    source_open_copy_current_menu: { action: source_open_copy_current_menu_action, display_name: source_open_copy_current_menu_action_display_name, action_scope: source_open_copy_current_menu_action_action_scope, ribbon_icons: source_open_copy_current_menu_action_ribbon_icons, version: "3.1.3" }
+    smart_contexts_insert_codeblock: { action: smart_contexts_insert_codeblock_action, commands: smart_contexts_insert_codeblock_action_commands, version: "3.1.5" },
+    smart_contexts_open_dashboard: { action: smart_contexts_open_dashboard_action, commands: smart_contexts_open_dashboard_action_commands, ribbon_icons: smart_contexts_open_dashboard_action_ribbon_icons, menus: smart_contexts_open_dashboard_action_menus, version: "3.1.5" },
+    smart_contexts_open_new: { action: smart_contexts_open_new_action, commands: smart_contexts_open_new_action_commands, ribbon_icons: smart_contexts_open_new_action_ribbon_icons, version: "3.1.5" },
+    smart_contexts_open_onboarding: { action: smart_contexts_open_onboarding_action, commands: smart_contexts_open_onboarding_action_commands, menus: smart_contexts_open_onboarding_action_menus, version: "3.1.5" },
+    source_copy_current: { action: source_copy_current_action, commands: source_copy_current_action_commands, version: "3.1.5" },
+    source_get_context: { action: source_get_context_action, version: "3.1.5" },
+    source_open_copy_current_menu: { action: source_open_copy_current_menu_action, display_name: source_open_copy_current_menu_action_display_name, action_scope: source_open_copy_current_menu_action_action_scope, ribbon_icons: source_open_copy_current_menu_action_ribbon_icons, version: "3.1.5" }
   }
 };

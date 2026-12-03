@@ -276,6 +276,13 @@
   gap: 2px;
 }
 
+.sc-contexts-dashboard-lock {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
 .sc-contexts-dashboard-name {
   min-width: 0;
   font-weight: 500;

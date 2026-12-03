@@ -68,3 +68,6 @@ feat: enhance onload sequence by registering ribbon actions before initializing 
 
 
 Added: new context button to contexts list view
+
+
+Added: Context actions menus can lock or unlock direct AI updates. The named Contexts list, Builder, and Context review view show a lock icon only when locked, with an aria-label and no title attribute, without replacing active description inputs. Human edits and approved proposals remain available; the toggle uses the existing Context save queue and is not a public Tool.
