@@ -74,3 +74,6 @@ Added: Context actions menus can lock or unlock direct AI updates. The named Con
 
 
 fix: update menu title from 'Send to Smart Context' to 'Save as Smart Context'
+
+
+Added: bind record_usage method to temp context in copy context modal and update usage fields in copy_current_as_link_tree function
