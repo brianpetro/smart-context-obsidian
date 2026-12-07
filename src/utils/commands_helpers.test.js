@@ -1,7 +1,11 @@
 import test from 'ava';
+import { SmartContext } from 'smart-contexts/smart_context.js';
+import { copy_to_clipboard } from 'obsidian-smart-env/src/actions/context/copy_to_clipboard.js';
+import { CopyContextModal } from '../modals/copy_context_modal.js';
 import {
   build_copy_current_filter,
   build_current_copy_context,
+  copy_current_as_link_tree,
 } from './commands_helpers.js';
 
 class TestSmartContext {
@@ -13,6 +17,20 @@ class TestSmartContext {
       exclusions: {},
       ...data,
     };
+    this.actions = {
+      context_copy_to_clipboard: (params) => {
+        this.env.copied_context = this;
+        return copy_to_clipboard.call(this, params);
+      },
+    };
+  }
+
+  record_usage = SmartContext.prototype.record_usage;
+
+  emit_event() {}
+
+  async get_text() {
+    return Object.keys(this.data.context_items).join('\n');
   }
 
   get key() {
@@ -308,4 +326,93 @@ test('build_current_copy_context forces explicit codeblock items to depth 0 when
     '+📥 inbox/core-loop-meeting-step.md',
     '+📥 inbox/core-loop-pkm-basics-step.md',
   ].sort());
+});
+
+test.serial('current-note tree copies update both source-context usage fields only after success', async (t) => {
+  let reject_copy = false;
+  let writes = 0;
+  const globals = {
+    navigator: { clipboard: { writeText: async () => {
+      if (reject_copy) throw new Error('Clipboard denied');
+      writes += 1;
+    } } },
+    window: undefined,
+    document: undefined,
+  };
+  const originals = Object.fromEntries(Object.keys(globals).map((key) => [
+    key, Object.getOwnPropertyDescriptor(globalThis, key),
+  ]));
+  t.teardown(() => {
+    for (const [key, descriptor] of Object.entries(originals)) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  });
+  for (const [key, value] of Object.entries(globals)) {
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+  }
+
+  const { env, plugin } = build_plugin();
+  const base_ctx = env.smart_contexts.new_context({
+    key: 'Note.md',
+    usage_ct: 7,
+    last_used_at: 42,
+    context_items: { 'Note.md': { key: 'Note.md', d: 0 } },
+  });
+  let save_calls = 0;
+  base_ctx.record_usage = SmartContext.prototype.record_usage;
+  base_ctx.queue_save = () => { save_calls += 1; };
+  base_ctx.emit_event = () => {};
+  const params = {
+    source_path: 'Note.md',
+    source: { actions: { source_get_context: async () => base_ctx } },
+    markdown: '',
+  };
+
+  const before_copy = Date.now();
+  t.true(await copy_current_as_link_tree(plugin, params));
+  t.is(writes, 1);
+  t.is(save_calls, 1);
+  t.true(base_ctx.data.last_used_at >= before_copy);
+  t.is(base_ctx.data.usage_ct, 8);
+
+  const used_at = base_ctx.data.last_used_at;
+  reject_copy = true;
+  t.false(await copy_current_as_link_tree(plugin, params));
+  t.is(base_ctx.data.last_used_at, used_at);
+  t.is(base_ctx.data.usage_ct, 8);
+  t.is(save_calls, 1);
+
+  base_ctx.data.context_items = {};
+  t.is(await copy_current_as_link_tree(plugin, params), null);
+  t.is(base_ctx.data.last_used_at, used_at);
+  t.is(save_calls, 1);
+
+  base_ctx.data.context_items = { 'Note.md': { key: 'Note.md', d: 0 } };
+  params.markdown = '```ctx\nExtra.md\n```';
+  reject_copy = false;
+  t.true(await copy_current_as_link_tree(plugin, params));
+  t.is(base_ctx.data.usage_ct, 9);
+  t.is(save_calls, 2);
+
+  const temp_ctx = await build_current_copy_context(plugin, params);
+  t.not(temp_ctx, base_ctx);
+  t.is(env.smart_contexts.get(base_ctx.key), base_ctx);
+  t.is(env.smart_contexts.get(temp_ctx.key), null);
+  const modal = { ctx: temp_ctx, env, params: {} };
+  await CopyContextModal.prototype.onChooseSuggestion.call(modal, { without_codeblock: true, d: 0 });
+  t.is(base_ctx.data.usage_ct, 10);
+  t.is(save_calls, 3);
+  t.is(temp_ctx.data.usage_ct, undefined);
+  t.is(temp_ctx.data.last_used_at, undefined);
+  t.is(env.copied_context.data.usage_ct, undefined);
+  t.is(env.copied_context.data.last_used_at, undefined);
+  t.is(env.smart_contexts.get(env.copied_context.key), null);
+
+  const final_used_at = base_ctx.data.last_used_at;
+  reject_copy = true;
+  await CopyContextModal.prototype.onChooseSuggestion.call(modal, { without_codeblock: true, d: 0 });
+  t.is(base_ctx.data.usage_ct, 10);
+  t.is(base_ctx.data.last_used_at, final_used_at);
+  t.is(save_calls, 3);
 });

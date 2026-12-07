@@ -238,6 +238,7 @@ export async function build_current_copy_context(plugin, params = {}) {
       });
       return null;
     }
+    temp_ctx.record_usage = ctx.record_usage.bind(ctx);
     return temp_ctx;
 
   } catch (error) {
@@ -358,6 +359,7 @@ export async function copy_current_as_link_tree(plugin, params = {}) {
     unavailable_event_key: 'context:clipboard_copy_unavailable',
   });
   if (!copied) return false;
+  copy_ctx.record_usage();
 
   copy_ctx.emit_event('context:current_tree_copied', {
     level: 'info',

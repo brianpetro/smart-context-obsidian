@@ -60,10 +60,12 @@ function build_without_codeblock_depth_zero_context(ctx) {
     return null;
   }
 
-  return new Class(ctx.env, {
+  const temp_ctx = new Class(ctx.env, {
     key: `${ctx.key}#temp_copy_current_without_codeblock_depth_0`,
     context_items,
   });
+  temp_ctx.record_usage = ctx.record_usage.bind(ctx);
+  return temp_ctx;
 }
 
 /**
