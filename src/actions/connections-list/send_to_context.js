@@ -80,7 +80,7 @@ export function connections_list_send_to_context(params = {}) {
 
 export const menus = {
   'connections:list_menu': {
-    title: 'Send to Smart Context',
+    title: 'Save as Smart Context',
     icon: 'smart-context-builder',
     order: 20,
     disabled() {
