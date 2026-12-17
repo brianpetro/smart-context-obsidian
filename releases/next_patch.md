@@ -77,3 +77,9 @@ fix: update menu title from 'Send to Smart Context' to 'Save as Smart Context'
 
 
 Added: bind record_usage method to temp context in copy context modal and update usage fields in copy_current_as_link_tree function
+
+
+- Right-click notes, images, and PDFs to open them directly in Context Builder.
+- Add linked notes to Context Builder without leaving your current note.
+- Open or copy entire folders directly from folder breadcrumbs.
+- Improved performance when selecting large groups of files and folders.
