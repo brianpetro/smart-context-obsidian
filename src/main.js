@@ -49,6 +49,8 @@ export default class SmartContextPlugin extends SmartPlugin {
    * @returns {Promise<void>}
    */
   async initialize() {
+    // Wait for real activation before opening release notes in a temporary runtime.
+    if (this.env?.plugin_states?.[this.manifest.id] === 'deferred') return;
     await this.load_new_user_state();
     await this.SmartEnv.wait_for({ loaded: true });
 
