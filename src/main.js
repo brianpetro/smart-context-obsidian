@@ -1,6 +1,3 @@
-import {
-  TFolder,
-} from 'obsidian';
 import { SmartPlugin } from 'obsidian-smart-env/smart_plugin.js';
 
 import { SmartEnv } from 'obsidian-smart-env';
@@ -44,7 +41,7 @@ export default class SmartContextPlugin extends SmartPlugin {
 
   /**
    * Top-level bootstrap after Obsidian workspace is ready.
-   * Handles first-run onboarding, command registration, menus, etc.
+   * Handles first-run onboarding and command registration.
    *
    * @returns {Promise<void>}
    */
@@ -56,8 +53,6 @@ export default class SmartContextPlugin extends SmartPlugin {
 
     this.register_command_actions();
     this.register_codeblock_processors();
-    this.register_folder_menu();
-    this.register_files_menu();
 
     // First-run onboarding
     if (this.is_new_user()) {
@@ -163,29 +158,6 @@ export default class SmartContextPlugin extends SmartPlugin {
    */
   is_new_user() {
     return !this._installed_at;
-  }
-
-  register_folder_menu() {
-    this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
-      if (!(file instanceof TFolder)) return;
-
-      this.env?.build_menu?.('env:folder_menu', menu, this.env, {
-        plugin: this,
-        file,
-        folder: file,
-        files: [file],
-      });
-    }));
-  }
-
-  register_files_menu() {
-    this.registerEvent(this.app.workspace.on('files-menu', (menu, files) => {
-      const selection = Array.isArray(files) ? files : [];
-      this.env?.build_menu?.('env:files_menu', menu, this.env, {
-        plugin: this,
-        files: selection,
-      });
-    }));
   }
 
   get_relative_path(child_path, parent_path) {

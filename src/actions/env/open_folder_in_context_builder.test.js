@@ -63,13 +63,14 @@ test('folder action preserves an explicit empty seed set', (t) => {
   });
 });
 
-test('folder menu keeps the existing placement', (t) => {
-  const menu = menus['env:folder_menu'];
+test('native file menu opens the folder action only for a folder', (t) => {
+  const menu = menus['obsidian:file-menu'];
+  const folder = { path: 'Folder', children: [] };
 
   t.is(menu.title, 'Open folder in Context Builder');
-  t.true(menu.when.call({
-    params: {
-      folder: { path: 'Folder' },
-    },
-  }));
+  const params = menu.params({ native: { folder } });
+  t.deepEqual(params, { folder });
+  t.true(menu.when.call({ params }));
+  const file_params = menu.params({ native: { file: { path: 'A.md' } } });
+  t.false(menu.when.call({ params: file_params }));
 });

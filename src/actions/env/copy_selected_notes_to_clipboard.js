@@ -42,12 +42,15 @@ export async function env_copy_selected_notes_to_clipboard(params = {}) {
 }
 
 export const menus = {
-  'env:files_menu': {
+  'obsidian:files-menu': {
+    params({ native }) {
+      return { files: native.files };
+    },
     title: 'Copy selected notes as context',
     icon: 'documents',
     order: 20,
     when() {
-      return get_selected_keys(this.scope, get_selection(this.params)).length > 1;
+      return get_selected_note_keys(get_selection(this.params), this.scope.smart_sources, 2).length > 1;
     },
   },
 };

@@ -48,12 +48,12 @@ test('get_selected_note_keys skips files without matching smart source entries',
 test('get_selected_context_item_keys expands folders without partial matches', (t) => {
   const smart_sources = {
     get(path) { return { key: `source:${path}` }; },
-    filter({ key_starts_with }) {
+    filter({ key_starts_with, key_starts_with_any = [key_starts_with] }) {
       return [
         { key: 'folder/note-a.md' },
         { key: 'folder/nested/note-b.md' },
         { key: 'folderish/note-c.md' },
-      ].filter((src) => src.key.startsWith(key_starts_with));
+      ].filter((src) => key_starts_with_any.some(prefix => src.key.startsWith(prefix)));
     },
   };
 

@@ -46,12 +46,15 @@ export async function env_copy_selected_folders_to_clipboard(params = {}) {
 }
 
 export const menus = {
-  'env:files_menu': {
+  'obsidian:files-menu': {
+    params({ native }) {
+      return { files: native.files };
+    },
     title: 'Copy selected folders as context',
     icon: 'documents',
     order: 30,
     when() {
-      return get_selected_folder_paths(get_selection(this.params)).length > 1;
+      return get_selected_folder_paths(get_selection(this.params), 2).length > 1;
     },
   },
 };

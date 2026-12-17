@@ -75,15 +75,27 @@ test('selection action preserves an explicit empty seed set', (t) => {
   });
 });
 
-test('file selection menu keeps the existing placement', (t) => {
+test('native selection menu uses the supplied files', (t) => {
   const { env } = create_env();
-  const menu = menus['env:files_menu'];
+  const menu = menus['obsidian:files-menu'];
+  const files = [{ path: 'A.md', extension: 'md' }];
 
   t.is(menu.title, 'Open selection in Context Builder');
-  t.true(menu.when.call({
-    scope: env,
-    params: {
-      files: [{ path: 'A.md', extension: 'md' }],
-    },
-  }));
+  const params = menu.params({ env, native: { files } });
+  t.is(params.files, files);
+  t.true(menu.when.call({ scope: env, params }));
+});
+
+test('file and link menus reuse the resolved source, including a known miss', (t) => {
+  const { env } = create_env();
+  const menu = menus['obsidian:file-menu'];
+  t.is(menu, menus['obsidian:link-menu']);
+  env.smart_sources.get = () => t.fail('The native menu already resolved the source.');
+  const show = (native) => menu.when.call({ scope: env, params: menu.params({ native }) });
+  const file = { path: 'A.txt', extension: 'txt' };
+  t.false(show({ folder: { path: 'Folder', children: [] } }));
+  t.false(show({ link_path: 'Missing' }));
+  t.false(show({ file, source_item: null }));
+  t.true(show({ file, source_item: { key: file.path } }));
+  t.true(show({ file: { path: 'A.md', extension: 'md' }, source_item: null }));
 });

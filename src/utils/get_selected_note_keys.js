@@ -3,25 +3,28 @@
  *
  * @param {Array<{path?: string, extension?: string}>} files
  * @param {{ get(path: string): { key: string } | null | undefined }} smart_sources
+ * @param {number} [limit] Stop once menu eligibility is known.
  * @returns {string[]}
  */
-export function get_selected_note_keys(files = [], smart_sources) {
+export function get_selected_note_keys(files = [], smart_sources, limit = Infinity) {
   if (!Array.isArray(files) || !smart_sources?.get) return [];
 
   const seen = new Set();
 
-  return files.reduce((keys, file) => {
+  const keys = [];
+  for (const file of files) {
     const ext = file?.extension?.toLowerCase?.();
-    if (ext !== 'md') return keys;
+    if (ext !== 'md') continue;
 
     const path = file?.path;
-    if (!path || seen.has(path)) return keys;
-
-    const source = smart_sources.get(path);
-    if (!source?.key) return keys;
+    if (!path || seen.has(path)) continue;
 
     seen.add(path);
+    const source = smart_sources.get(path);
+    if (!source?.key) continue;
+
     keys.push(source.key);
-    return keys;
-  }, []);
+    if (keys.length >= limit) break;
+  }
+  return keys;
 }

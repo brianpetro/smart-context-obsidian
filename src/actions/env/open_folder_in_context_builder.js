@@ -54,12 +54,15 @@ export function env_open_folder_in_context_builder(params = {}) {
 }
 
 export const menus = {
-  'env:folder_menu': {
+  'obsidian:file-menu': {
+    params({ native }) {
+      return { folder: native.folder };
+    },
     title: 'Open folder in Context Builder',
     icon: 'layout-list',
     order: 20,
     when() {
-      return Boolean(get_folder(this.params)?.path);
+      return Boolean(this.params.folder?.path);
     },
   },
 };

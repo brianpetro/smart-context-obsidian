@@ -69,12 +69,15 @@ export const commands = {
 };
 
 export const menus = {
-  'env:folder_menu': {
+  'obsidian:file-menu': {
+    params({ native }) {
+      return { folder: native.folder };
+    },
     title: 'Copy folder contents to clipboard',
     icon: 'documents',
     order: 10,
     when() {
-      return Boolean(get_folder(this.params)?.path);
+      return Boolean(this.params.folder?.path);
     },
   },
 };

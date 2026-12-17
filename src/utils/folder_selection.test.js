@@ -6,9 +6,9 @@ import {
 } from './folder_selection.js';
 
 const create_sources = (keys) => ({
-  filter({ key_starts_with }) {
+  filter({ key_starts_with, key_starts_with_any = [key_starts_with] }) {
     return keys
-      .filter((key) => key.startsWith(key_starts_with))
+      .filter((key) => key_starts_with_any.some(prefix => key.startsWith(prefix)))
       .map((key) => ({ key }));
   },
 });

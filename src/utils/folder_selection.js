@@ -21,9 +21,10 @@ export function normalize_folder_prefix(folder_path) {
  * Kept dependency-free so it can be unit tested without Obsidian runtime.
  *
  * @param {Array<{path?: string, children?: unknown}>} files
+ * @param {number} [limit] Stop once menu eligibility is known.
  * @returns {string[]}
  */
-export function get_selected_folder_paths(files = []) {
+export function get_selected_folder_paths(files = [], limit = Infinity) {
   if (!Array.isArray(files)) return [];
 
   const seen = new Set();
@@ -39,45 +40,60 @@ export function get_selected_folder_paths(files = []) {
 
     seen.add(folder_path);
     paths.push(folder_path);
+    if (paths.length >= limit) break;
   }
 
   return paths;
 }
 
 /**
+ * Match all folder prefixes in one collection scan. A key belongs to the
+ * first selected matching folder, preserving the order of mixed selections.
+ *
+ * @param {string[]} folder_paths
+ * @param {{filter?: (query: {key_starts_with?: string, key_starts_with_any?: string[]}) => Array<{key?: string}>}} smart_sources
+ * @returns {Map<string, string[]>}
+ */
+export function get_folder_item_keys_by_prefix(folder_paths, smart_sources) {
+  const groups = new Map();
+  if (!Array.isArray(folder_paths) || typeof smart_sources?.filter !== 'function') return groups;
+  for (const path of folder_paths) {
+    const prefix = normalize_folder_prefix(path);
+    if (prefix) groups.set(prefix, []);
+  }
+  if (!groups.size) return groups;
+
+  const prefixes = [...groups.keys()];
+  const seen = new Set();
+  try {
+    const matches = smart_sources.filter(prefixes.length === 1
+      ? { key_starts_with: prefixes[0] }
+      : { key_starts_with_any: prefixes }
+    );
+    if (!Array.isArray(matches)) return groups;
+    for (const match of matches) {
+      const key = match?.key;
+      if (!key || seen.has(key)) continue;
+      const prefix = prefixes.find(candidate => key.startsWith(candidate));
+      if (!prefix) continue;
+      groups.get(prefix).push(key);
+      seen.add(key);
+    }
+  } catch (err) {
+    console.warn('expand_folders_to_item_keys: smart_sources.filter failed', err);
+    groups.clear();
+  }
+  return groups;
+}
+
+/**
  * Expand folder selections into Smart Source item keys.
  *
  * @param {string[]} folder_paths
- * @param {{ filter?: (query: { key_starts_with?: string }) => Array<{ key?: string }> }} smart_sources
+ * @param {Parameters<typeof get_folder_item_keys_by_prefix>[1]} smart_sources
  * @returns {string[]}
  */
 export function expand_folders_to_item_keys(folder_paths = [], smart_sources) {
-  if (!Array.isArray(folder_paths) || folder_paths.length === 0) return [];
-  if (!smart_sources || typeof smart_sources.filter !== 'function') return [];
-
-  const seen = new Set();
-  /** @type {string[]} */
-  const keys = [];
-
-  for (const folder_path of folder_paths) {
-    const prefix = normalize_folder_prefix(folder_path);
-    if (!prefix) continue;
-
-    try {
-      const matches = smart_sources.filter({ key_starts_with: prefix });
-      if (!Array.isArray(matches)) continue;
-
-      for (const match of matches) {
-        const key = match?.key;
-        if (!key || seen.has(key) || !key.startsWith(prefix)) continue;
-        seen.add(key);
-        keys.push(key);
-      }
-    } catch (err) {
-      console.warn('expand_folders_to_item_keys: smart_sources.filter failed', err);
-      return [];
-    }
-  }
-
-  return keys;
+  const groups = get_folder_item_keys_by_prefix(folder_paths, smart_sources);
+  return Array.from(groups.values()).flat();
 }
