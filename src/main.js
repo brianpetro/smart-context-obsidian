@@ -31,12 +31,13 @@ export default class SmartContextPlugin extends SmartPlugin {
 
   onload() {
     this.SmartEnv.create(this, this.smart_env_config);
+    if (!this.is_registered) return;
     ContextsDashboardView.register_item_view(this, { skip_command_registration: true });
     ContextBuilderView.register_item_view(this, { skip_command_registration: true });
     this.ReleaseNotesView.register_item_view(this, { skip_command_registration: true });
     this.addSettingTab(new SmartContextSettingTab(this.app, this, 'smart-context-builder'));
     this.register_ribbon_actions();
-    this.app.workspace.onLayoutReady(this.initialize.bind(this));
+    this.initialize_on_layout_ready();
   }
 
   /**
@@ -49,7 +50,9 @@ export default class SmartContextPlugin extends SmartPlugin {
     // Wait for real activation before opening release notes in a temporary runtime.
     if (this.env?.plugin_states?.[this.manifest.id] === 'deferred') return;
     await this.load_new_user_state();
+    if (!this.is_registered) return;
     await this.SmartEnv.wait_for({ loaded: true });
+    if (!this.is_registered) return;
 
     this.register_command_actions();
     this.register_codeblock_processors();
