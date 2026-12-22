@@ -83,3 +83,6 @@ Added: bind record_usage method to temp context in copy context modal and update
 - Add linked notes to Context Builder without leaving your current note.
 - Open or copy entire folders directly from folder breadcrumbs.
 - Improved performance when selecting large groups of files and folders.
+
+
+fix: improve registration checks and refactor onload initialization
