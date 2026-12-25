@@ -50,6 +50,7 @@ export async function env_copy_folder_to_clipboard(params = {}) {
 export const commands = {
   'copy-folder-to-clipboard': {
     name: 'Copy entire folder to clipboard',
+    icon: 'documents',
 
     register_when({ plugin }) {
       return plugin.manifest.id === 'smart-context';

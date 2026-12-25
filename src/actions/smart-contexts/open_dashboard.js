@@ -18,6 +18,7 @@ export const commands = {
   'smart-contexts-dashboard': {
     before_load: true,
     name: 'Open: Management dashboard (show named contexts) view',
+    icon: 'smart-named-contexts',
 
     register_when({ plugin }) {
       return plugin.manifest.id === 'smart-context';

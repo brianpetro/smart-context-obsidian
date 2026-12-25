@@ -161,6 +161,7 @@ function active_note({ plugin }) {
 export const commands = {
   'new-context-open-selector': {
     name: 'Open new context in builder',
+    icon: 'smart-context-builder',
 
     register_when({ plugin }) {
       return plugin.manifest.id === 'smart-context';

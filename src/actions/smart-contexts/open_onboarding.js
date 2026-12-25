@@ -30,6 +30,7 @@ export const commands = {
   'show-getting-started': {
     before_load: true,
     name: 'Help: Show getting started',
+    icon: 'help-circle',
 
     register_when({ plugin }) {
       return plugin.manifest.id === 'smart-context';

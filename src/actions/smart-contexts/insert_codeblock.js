@@ -42,6 +42,7 @@ export function smart_contexts_insert_codeblock(params = {}) {
 export const commands = {
   'context-codeblock': {
     name: 'Insert codeblock',
+    icon: 'file-code',
     context: 'editor',
 
     register_when({ plugin }) {

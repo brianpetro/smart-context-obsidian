@@ -119,6 +119,7 @@ function when({ env, params, scope }) {
 export const commands = {
   'copy-current-note-with-depth': {
     name: 'Copy current text to clipboard (choose link depth)',
+    icon: 'smart-copy-note',
     register_when,
 
     params(command_ctx) {
@@ -131,6 +132,7 @@ export const commands = {
 
   'copy-current-note-depth-0': {
     name: 'Copy current text to clipboard (depth 0)',
+    icon: 'file-text',
     register_when,
 
     params(command_ctx) {
@@ -147,6 +149,7 @@ export const commands = {
 
   'copy-current-note-depth-1': {
     name: 'Copy current text to clipboard (depth 1)',
+    icon: 'arrow-right',
     register_when,
 
     params(command_ctx) {
@@ -163,6 +166,7 @@ export const commands = {
 
   'copy-current-note-depth-1-with-backlinks': {
     name: 'Copy current text to clipboard (depth 1, include backlinks)',
+    icon: 'arrow-left-right',
     register_when,
 
     params(command_ctx) {
@@ -179,6 +183,7 @@ export const commands = {
 
   'copy-current-note-link-tree': {
     name: 'Copy current as link tree',
+    icon: 'list-tree',
     register_when,
 
     params(command_ctx) {
