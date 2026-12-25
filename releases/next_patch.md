@@ -91,3 +91,6 @@ fix: improve registration checks and refactor onload initialization
 - Open Smart Context immediately without waiting for your vault data to load.
 - Notes containing embedded Contexts can open without triggering a full Smart Environment load.
 - Improved handling of editor selections and insertion locations when running commands during loading.
+
+
+feat: add icons to commands for improved UI clarity
