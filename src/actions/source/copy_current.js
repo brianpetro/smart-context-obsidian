@@ -44,7 +44,7 @@ export function get_copy_current_placement_params(
       ? {}
       : { include_inlinks: params.include_inlinks === true }),
     with_media: params.with_media === true,
-    markdown: active_view?.file?.path === source_path
+    markdown: !placement_ctx.checking && active_view?.file?.path === source_path
       ? active_view?.editor?.getValue?.()
       : undefined,
   };

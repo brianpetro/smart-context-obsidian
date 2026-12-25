@@ -1,4 +1,5 @@
-import { MarkdownView } from 'obsidian';
+import { MarkdownRenderChild, MarkdownView } from 'obsidian';
+import { wait_for_env_to_load } from 'obsidian-smart-env/utils/wait_for_env_to_load.js';
 import { context_codeblock_types } from './context_codeblock_constants.js';
 import {
   get_context_codeblock_ctx_key,
@@ -100,18 +101,30 @@ async function sync_context_codeblock(plugin, source_path, cb_content) {
  * @returns {void}
  */
 export function register_context_codeblock_processors(plugin) {
-  const env = plugin?.env;
-
-  if (!env || plugin?._smart_context_codeblock_registered) return;
+  if (!plugin?.env || plugin._smart_context_codeblock_registered) return;
 
   plugin._smart_context_codeblock_registered = true;
 
   context_codeblock_types.forEach((codeblock_type) => {
     plugin.registerMarkdownCodeBlockProcessor(
       codeblock_type,
-      async (cb_content, el, mpp_ctx) => {
+      async function process_codeblock(cb_content, el, mpp_ctx) {
         const source_path = mpp_ctx?.sourcePath;
         if (!source_path) return;
+        const env = plugin.env;
+        if (env.state !== 'loaded') {
+          el.empty();
+          const child = Object.assign(new MarkdownRenderChild(el.createDiv()), { plugin });
+          plugin.SmartEnv.create_env_getter(child);
+          mpp_ctx.addChild(child);
+          // A restored note must finish rendering before the user requests loading.
+          wait_for_env_to_load(child).then(ready => {
+            if (ready && child.containerEl.parentElement === el) {
+              return process_codeblock(cb_content, el, mpp_ctx);
+            }
+          }).catch(console.error);
+          return;
+        }
 
         const ctx_key = get_context_codeblock_ctx_key(source_path);
         let smart_context = env.smart_contexts.get(ctx_key);

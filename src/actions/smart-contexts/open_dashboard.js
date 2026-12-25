@@ -16,6 +16,7 @@ export function smart_contexts_open_dashboard(params = {}) {
 
 export const commands = {
   'smart-contexts-dashboard': {
+    before_load: true,
     name: 'Open: Management dashboard (show named contexts) view',
 
     register_when({ plugin }) {
@@ -42,6 +43,7 @@ export const menus = {
 
 export const ribbon_icons = {
   list_contexts: {
+    before_load: true,
     icon_name: 'smart-named-contexts',
     description: 'Smart Context: List Named Contexts',
 

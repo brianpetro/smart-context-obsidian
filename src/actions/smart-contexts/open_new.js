@@ -8,6 +8,7 @@
  * @param {object} [params={}]
  * @param {Array<string|object>} [params.add_items]
  * @param {boolean} [params.start_empty]
+ * @param {string} [params.active_note_path] Active note when the command or ribbon was invoked.
  * @param {object} [params.origin]
  * @returns {import('smart-contexts').SmartContext}
  */
@@ -18,7 +19,7 @@ export function smart_contexts_open_new(params = {}) {
   let active_source_key = '';
 
   if (!has_explicit_add_items && params.start_empty !== true) {
-    active_source_key = get_active_source_key(this);
+    active_source_key = get_active_source_key(this, params.active_note_path);
     if (active_source_key && !seeded_keys.includes(active_source_key)) {
       add_items.push(active_source_key);
       seeded_keys.push(active_source_key);
@@ -29,6 +30,7 @@ export function smart_contexts_open_new(params = {}) {
   const {
     add_items: _add_items,
     start_empty: _start_empty,
+    active_note_path: _active_note_path,
     origin,
     ...builder_params
   } = params;
@@ -48,11 +50,12 @@ export function smart_contexts_open_new(params = {}) {
 
 /**
  * @param {import('smart-contexts').SmartContexts} smart_contexts
+ * @param {string} [active_note_path]
  * @returns {string}
  */
-function get_active_source_key(smart_contexts) {
+function get_active_source_key(smart_contexts, active_note_path) {
   const env = smart_contexts?.env;
-  const active_path = env?.obsidian_app?.workspace?.getActiveFile?.()?.path;
+  const active_path = active_note_path ?? env?.obsidian_app?.workspace?.getActiveFile?.()?.path;
   if (!active_path) return '';
 
   const source = env.smart_sources?.get?.(active_path)
@@ -151,6 +154,10 @@ function unique_strings(values) {
   ;
 }
 
+function active_note({ plugin }) {
+  return { active_note_path: plugin.app.workspace.getActiveFile?.()?.path ?? '' };
+}
+
 export const commands = {
   'new-context-open-selector': {
     name: 'Open new context in builder',
@@ -159,6 +166,7 @@ export const commands = {
       return plugin.manifest.id === 'smart-context';
     },
 
+    params: active_note,
     get_scope({ env }) {
       return env.smart_contexts;
     },
@@ -174,6 +182,7 @@ export const ribbon_icons = {
       return plugin.manifest.id === 'smart-context';
     },
 
+    params: active_note,
     get_scope({ env }) {
       return env.smart_contexts;
     },

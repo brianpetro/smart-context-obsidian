@@ -36,26 +36,23 @@ export default class SmartContextPlugin extends SmartPlugin {
     ContextBuilderView.register_item_view(this, { skip_command_registration: true });
     this.ReleaseNotesView.register_item_view(this, { skip_command_registration: true });
     this.addSettingTab(new SmartContextSettingTab(this.app, this, 'smart-context-builder'));
-    this.register_ribbon_actions();
+    this.register_codeblock_processors();
     this.initialize_on_layout_ready();
   }
 
   /**
    * Top-level bootstrap after Obsidian workspace is ready.
-   * Handles first-run onboarding and command registration.
+   * Handles first-run onboarding and context event listeners.
    *
    * @returns {Promise<void>}
    */
   async initialize() {
     // Wait for real activation before opening release notes in a temporary runtime.
     if (this.env?.plugin_states?.[this.manifest.id] === 'deferred') return;
-    await this.load_new_user_state();
-    if (!this.is_registered) return;
     await this.SmartEnv.wait_for({ loaded: true });
     if (!this.is_registered) return;
-
-    this.register_command_actions();
-    this.register_codeblock_processors();
+    await this.load_new_user_state();
+    if (!this.is_registered) return;
 
     // First-run onboarding
     if (this.is_new_user()) {

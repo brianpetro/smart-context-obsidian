@@ -28,6 +28,7 @@ export function smart_contexts_open_onboarding(params = {}) {
 
 export const commands = {
   'show-getting-started': {
+    before_load: true,
     name: 'Help: Show getting started',
 
     register_when({ plugin }) {

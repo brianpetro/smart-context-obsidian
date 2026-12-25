@@ -132,6 +132,7 @@ export function has_context_codeblock(markdown = '') {
  * @param {CodeMirror.Editor} editor
  * @param {object} [params={}]
  * @param {string} [params.codeblock_type]
+ * @param {import('obsidian').EditorPosition} [params.cursor]
  * @returns {boolean}
  */
 export function ensure_context_codeblock_in_editor(editor, params = {}) {
@@ -145,7 +146,7 @@ export function ensure_context_codeblock_in_editor(editor, params = {}) {
   const codeblock_type = String(params.codeblock_type || default_context_codeblock_type).trim() || default_context_codeblock_type;
   editor.replaceRange(
     `\n\`\`\`${codeblock_type}\n\n\`\`\`\n`,
-    editor.getCursor(),
+    params.cursor ?? editor.getCursor(),
   );
   return true;
 }

@@ -38,6 +38,7 @@ export function get_open_copy_menu_placement_params(
     allowed_file_types: current_params.allowed_file_types,
     markdown: current_params.markdown,
     click_event: ribbon_ctx.click_event,
+    menu_position: get_copy_menu_position(ribbon_ctx.click_event),
   };
 }
 
@@ -199,6 +200,7 @@ export function show_copy_menu(
  * @param {string} [params.source_path]
  * @param {string} [params.markdown]
  * @param {MouseEvent|KeyboardEvent|object} [params.click_event]
+ * @param {{x:number, y:number}|null} [params.menu_position]
  * @returns {Promise<boolean>}
  */
 export async function source_open_copy_current_menu(params = {}) {
@@ -206,7 +208,7 @@ export async function source_open_copy_current_menu(params = {}) {
   const source_path = params.source_path;
   if (!plugin) return false;
 
-  const menu_position = get_copy_menu_position(params.click_event);
+  const menu_position = params.menu_position ?? get_copy_menu_position(params.click_event);
   const app = plugin.app || this?.env?.obsidian_app;
   if (!app) return false;
 
