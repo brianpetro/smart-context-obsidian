@@ -5,6 +5,8 @@ import { SmartPluginSettingsTab } from 'obsidian-smart-env';
  * A simple plugin settings tab that delegates config to the env.smart_view system.
  */
 export class SmartContextSettingTab extends SmartPluginSettingsTab {
+  static settings_after_init = true;
+
   async render_plugin_settings(container) {
     if (!container) return;
     container.empty?.();
@@ -22,8 +24,8 @@ export class SmartContextSettingTab extends SmartPluginSettingsTab {
       });
     });
 
-    this.env.smart_components.render_component('smart_context_settings_tab', this).then((settings_container) => {
-      container.appendChild(settings_container);
-    });
+    this.render_component('smart_context_settings_tab', this)
+      .then(settings_container => container.appendChild(settings_container))
+      .catch(console.error);
   }
 }
