@@ -1,96 +1,71 @@
-### See exactly what you are about to copy
+### Read a note without losing your place in the Builder
 
-The redesigned Builder puts your source tree, estimated size, and copy controls in one place. Open an included saved Context from its badge, see it refresh when it changes, remove several items one after another, and clean up missing sources before copying.
+Which meeting note has the final decision? Open a note from the source tree to check. The Builder moves to the sidebar with your selection intact. On mobile, you can return to it in a document tab.
 
-![[context-builder-current-sanitized-documentation-1280x450-desktop-2026-08-06.png]]
+Drop in the project brief, remove the earlier drafts, or choose **Add sources** to find another note. If a note came from a saved Context, click its badge to edit that Context. The tree updates as you go.
 
-*Review the source tree, estimated size, and copy controls together before using the Context. This capture also shows Pro source modes.*
+![Context Builder showing the source tree, estimated size and copy controls](https://smartconnections.app/assets/context-builder-current-sanitized-documentation-1280x450-desktop-2026-08-06.png)
 
-Saved Contexts are easier to scan and maintain, too: edit descriptions directly in the list without the description control cutting off their names.
+*Check the size of your selection before copying. Some source options shown here require Pro.*
 
-### Copy the latest version of your Context
+### Follow the links, then choose what to keep
 
-Before copying to the clipboard, Smart Context processes queued note updates so the compiled text reflects your latest changes. Context output and the link tree also identify the current file, making its role in the selection explicit.
+Compare the item count and estimated size at each link depth when copying from the current note. Hold **Cmd** (Mac) or **Ctrl** (Windows and Linux) as you choose a depth to open those sources in a new Context. Trim the selection before you copy.
 
-### Follow links, then fine-tune the selection
+![Link depth choices with character and token estimates and the number of items at each depth](https://smartconnections.app/assets/context-depth-current-documentation-1200x800-desktop-2026-08-05.png)
 
-Hold Cmd on macOS or Ctrl on Windows/Linux while choosing a link depth to open everything through that depth as a new Context in the Builder. Review the estimated size first, then adjust the selection before copying.
+Spot a mistake in a note? Fix it and copy again. Smart Context finishes processing pending edits before copying the text.
 
-![[context-depth-current-documentation-1200x800-desktop-2026-08-05.png]]
+### Keep the final say over a saved Context
 
-*Compare the expected characters, tokens, and item count at each depth before opening the selection in the Builder.*
+To prevent an AI assistant from changing your selection directly, choose **Lock direct updates** from the Context actions menu. You can keep editing the selection yourself. If you use Smart Context Pro with Smart Connect Pro, an assistant can still propose changes for you to review in Smart Inbox.
 
 ### Full release notes
 
-#### Builder and saved Contexts
+#### Building and reviewing a Context
 
-- Redesigned the Context Builder with the v2 interface used by Core and Pro.
-- Named Context badges in the tree now open the included Context.
-- The tree refreshes when an included named Context changes.
-- Remove several items in succession without waiting for background processing and a full redraw after each removal.
-- Missing items are highlighted in the Builder, with a notification that offers to remove them.
-- Item removal now handles differences in path formatting more consistently, with automated checks for path normalization and matching.
-- Hold Cmd on macOS or Ctrl on Windows/Linux while selecting a link depth to open all items through that depth as a new Context in the Builder.
-- Edit descriptions directly in the named Contexts list. The **Add description** control no longer cuts off Context names.
-- Context suggestions now support source filters.
+- The redesigned Builder brings the source tree, size estimates and copy controls together in Core and Pro.
+- Open a source to continue reviewing the same Context in the sidebar, or in a document tab on mobile. You can also choose **Open in review view** from the Context actions menu.
+- Edit the name and description in the review view. **Add sources** reopens suggestions for that Context.
+- The review view has a compact Smart Context header, clearer indentation for top-level items, and spacing between rules that adapts to the pane width.
+- Drag files from Obsidian's File explorer or drop notes and blocks from supported Smart Plugins into the review view. Folder drops add the files currently in the folder. Dynamic folder rules are a separate Pro option.
+- Drops into text fields keep their usual editing behavior. Drop highlights clear when the window loses focus.
+- Right-click a tree item to see actions for both the item in this Context and its original source.
+- Source suggestions now respect the file types for the option you choose. For example, **Notes** shows Markdown notes, Bases, and Canvas files.
 
-#### Copying and output
+#### Removing items and resolving warnings
 
-- Clipboard copies process queued source updates before compiling the text. An information notice appears only when updates are waiting.
-- Context output and the link tree now identify the current file.
-- Context-output templates preserve the section reference when an item links to a specific part of a note.
-- Context menus now include options to clear the selection, copy the link tree, and copy the text to the clipboard.
-- Individual items in the context tree now provide context-item and source menus.
-- Markdown context-tree output now supports filtering, with automated checks.
+- Remove several items in a row using the inline controls or menu. Pending removals stay hidden when the tree refreshes or you switch to the review view.
+- If a removal fails, the tree shows what remains in the Context.
+- Core and Pro now recognize equivalent file paths more reliably and keep folder information when combining duplicate removal requests.
+- Removing a direct selection and restoring an exclusion are separate actions. Saved Contexts now store exclusions separately from included items.
+- Open a named Context from its badge to edit items it contributes. In Core, remove those items in the named Context itself. The parent tree refreshes when the included Context changes.
+- The Builder highlights missing sources and offers to remove them in a notification.
+- Sources excluded by Smart Environment have a distinct warning. Click it to open Smart Environment settings and review the exclusions under **Sources**.
 
-#### Integrations and maintenance
+#### Saved Contexts and AI updates
 
-- Updated the Connections-to-Context handoff to remain compatible with the revised Connections integration.
-- Removed exclusion metadata from stored context items.
+- Start a Context with **New context** in the saved Contexts list.
+- Edit descriptions directly in the list. **Add description** no longer cuts off the Context name.
+- Choose **Lock direct updates** from the Context actions menu to block direct AI edits. Use **Unlock direct updates** to allow them again. The lock saves with the Context, and assistants can't change it.
+- You can still edit a locked Context yourself. With Smart Context Pro and Smart Connect Pro, you can also approve proposed changes in Smart Inbox.
+- Only locked Contexts show a lock icon in the list, Builder and review view. The icon has a screen reader label, with no extra tooltip. Locking or unlocking a Context leaves draft descriptions intact.
 
+#### Opening and copying sources
 
-Improved: drag-and-drop functionality by adding window blur event handling in post_process
+- Right-click a note, supported image or PDF and choose **Open in Context Builder**. Use the same action on a link to add its target without leaving your note. Copying media requires Pro.
+- Open a folder in the Builder or copy its contents directly from a folder breadcrumb. Large file and folder selections are faster to work with.
+- In Connections, **Save as Smart Context** replaces **Send to Smart Context**. It brings the original source and visible results into the Builder without duplicates.
+- Hold **Cmd** (Mac) or **Ctrl** (Windows and Linux) while choosing a link depth to open the matching items through that depth in a new Context.
+- Context menus now offer **Clear this context**, **Copy link tree** and **Copy text**. Clearing a Context removes both inclusions and exclusions.
+- Text copies finish processing queued source updates first. An update notice appears only when changes are waiting.
+- Copied text and Markdown link trees identify the current file. Output templates preserve links to specific sections of a note.
+- Markdown link trees now respect filters. New checks cover filtered output and matching equivalent paths during removal.
+- Successful copies from the copy dialog and **Copy current as link tree** update the usage count and last-used time, including for temporary selections.
 
+#### Startup and commands
 
-
-- Added a reusable Context Builder review view bound to the same SmartContext as the modal. Opening a source hands review to the sidebar; mobile uses a document-tab fallback. Add sources reopens the existing suggestion modal.
-- Added review-view name/description editing, compact action controls, Smart Context branding, responsive rules spacing, and clearer root-item indentation. The registered header follows build_html, render, and post_process; styles are scoped to the review view.
-- Added native File Navigator and Smart source/block drops through the shared resolver and configured Context add action. Folder drops add resolved files, not dynamic Pro folder rules; text-editor drops retain editor behavior.
-- Canonical Builder inline/menu removal shares a pending queue, preserves folder metadata, batches at the render boundary, and keeps pending rows hidden across updates and view handoff. Failures reconcile from actual membership rather than inventing rollback.
-- Direct inclusion removal is separate from exclusion restoration. Core and Pro reuse the shared target normalizer, which preserves folder:true when duplicate targets are merged. Core named-context removal restrictions remain intact.
-
-
-
-Improved: enhance environment exclusion handling in context builder tree with visual indicators and settings link
-
-
-feat: enhance onload sequence by registering ribbon actions before initializing (resolved: preserve ribbon icon ordering)
-
-
-Added: new context button to contexts list view
-
-
-Added: Context actions menus can lock or unlock direct AI updates. The named Contexts list, Builder, and Context review view show a lock icon only when locked, with an aria-label and no title attribute, without replacing active description inputs. Human edits and approved proposals remain available; the toggle uses the existing Context save queue and is not a public Tool.
-
-
-fix: update menu title from 'Send to Smart Context' to 'Save as Smart Context'
-
-
-Added: bind record_usage method to temp context in copy context modal and update usage fields in copy_current_as_link_tree function
-
-
-- Right-click notes, images, and PDFs to open them directly in Context Builder.
-- Add linked notes to Context Builder without leaving your current note.
-- Open or copy entire folders directly from folder breadcrumbs.
-- Improved performance when selecting large groups of files and folders.
-
-
-fix: improve registration checks and refactor onload initialization
-
-
-- Open Smart Context immediately without waiting for your vault data to load.
-- Notes containing embedded Contexts can open without triggering a full Smart Environment load.
-- Improved handling of editor selections and insertion locations when running commands during loading.
-
-
-feat: add icons to commands for improved UI clarity
+- Open Smart Context while your vault data loads. Opening a note with an embedded Context no longer starts a full Smart Environment load.
+- Commands handle text selections and insertion points more reliably while Smart Context loads.
+- Setup stops if Smart Context is no longer active.
+- Ribbon icons keep their order at startup, and commands now have icons.
