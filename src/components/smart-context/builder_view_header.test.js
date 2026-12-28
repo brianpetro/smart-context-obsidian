@@ -271,3 +271,25 @@ test.serial('description editing preserves mounted actions, summary and tree on 
   t.is(fixture.ctx.data.description, 'After');
   t.is(fixture.renders.length, rendered);
 });
+
+test.serial('the review header rejects an invalid first description input even when a valid one follows', (t) => {
+  const fixture = create_builder_fixture(t);
+  const header = fixture.smart_view.create_doc_fragment(build_html()).firstElementChild;
+  const input = header.querySelector('.sc-context-builder-description-input');
+  const editor = input.parentElement;
+  editor.createEl('textarea', { cls: input.className });
+  input.tagName = 'input';
+  t.throws(() => post_process_header.call(fixture.smart_view, fixture.ctx, header), {
+    message: 'Expected <textarea> for .sc-context-builder-description-input',
+  });
+});
+
+test.serial('the review header rejects a non-HTML textarea before binding events', (t) => {
+  const fixture = create_builder_fixture(t);
+  const header = fixture.smart_view.create_doc_fragment(build_html()).firstElementChild;
+  header.querySelector('textarea').namespaceURI = 'http://www.w3.org/2000/svg';
+  t.throws(() => post_process_header.call(fixture.smart_view, fixture.ctx, header), {
+    message: 'Expected <textarea> for .sc-context-builder-description-input',
+  });
+  t.is(header.querySelector('.sc-context-builder-description-preview').listeners.size, 0);
+});

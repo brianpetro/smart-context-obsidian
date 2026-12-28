@@ -168,15 +168,21 @@ export async function post_process(ctx, container, params = {}) {
       dispose_unmounted_builder(header);
       return container;
     }
-    container.querySelector('.sc-context-builder-header').replaceWith(header);
+    const header_slot = container.querySelector('.sc-context-builder-header');
+    if (!header_slot) throw new Error('Expected <div> for .sc-context-builder-header');
+    header_slot.replaceWith(header);
   }
 
+  /** @type {HTMLSpanElement|null} */
   const origin_el = container.querySelector('.sc-context-builder-origin');
+  /** @type {HTMLButtonElement|null} */
   const undo_btn = container.querySelector('.sc-context-builder-origin-undo');
+  /** @type {HTMLDivElement|null} */
   const name_container = container.querySelector('.sc-context-builder-name');
   const summary_container = /** @type {HTMLElement} */ (
     container.querySelector('.sc-context-builder-summary')
   );
+  /** @type {HTMLDivElement|null} */
   const primary_container = container.querySelector('.sc-context-builder-primary');
   const review_container = /** @type {HTMLElement} */ (
     container.querySelector('.sc-context-builder-review')
@@ -190,8 +196,13 @@ export async function post_process(ctx, container, params = {}) {
   const empty_container = /** @type {HTMLElement} */ (
     container.querySelector('.sc-context-builder-empty')
   );
+  /** @type {HTMLDivElement|null} */
   const source_modes_container = container.querySelector('.sc-context-builder-source-modes');
+  /** @type {HTMLDivElement|null} */
   const source_description = container.querySelector('.sc-context-builder-source-description');
+  if (!origin_el || !undo_btn || !name_container || !primary_container || !source_modes_container || !source_description) {
+    throw new Error('Missing required Context Builder header controls');
+  }
   let source_count = Number(ctx.item_count || 0);
   let resolved_context_items = null;
   let refresh_summary = null;

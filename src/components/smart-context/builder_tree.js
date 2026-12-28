@@ -474,6 +474,12 @@ function render_tree_list(node, params, list_path = ROOT_LIST_PATH) {
   return list;
 }
 
+function create_tree_button() {
+  const button = activeDocument.createElement('button');
+  button.type = 'button';
+  return button;
+}
+
 /**
  * @param {object} tree_item
  * @param {object} params
@@ -568,8 +574,8 @@ function render_tree_item(tree_item, params) {
   setIcon(icon, get_context_item_icon(context_item, tree_item));
   row.appendChild(icon);
 
-  const name = activeDocument.createElement(context_item ? 'button' : 'span');
-  if (context_item) name.type = 'button';
+  const name_button = context_item ? create_tree_button() : null;
+  const name = name_button ?? activeDocument.createElement('span');
   name.className = 'sc-context-builder-tree-name';
   name.textContent = context_item
     ? get_context_item_label(context_item, tree_item)
@@ -582,7 +588,7 @@ function render_tree_item(tree_item, params) {
   if (is_missing) {
     name.classList.add('is-missing');
     name.setAttribute('title', missing_message);
-    if (is_env_excluded) name.disabled = true;
+    if (is_env_excluded && name_button) name_button.disabled = true;
   }
   if (params.surface === 'context_builder_view') {
     const preview_hint = name.getAttribute('title');
@@ -651,12 +657,11 @@ function render_tree_item(tree_item, params) {
   }
 
   if (is_missing) {
-    const warning = activeDocument.createElement(is_env_excluded ? 'button' : 'span');
+    const warning = is_env_excluded ? create_tree_button() : activeDocument.createElement('span');
     warning.className = 'sc-context-builder-tree-warning';
     warning.setAttribute('aria-label', missing_message);
     warning.setAttribute('title', missing_message);
     if (is_env_excluded) {
-      warning.type = 'button';
       warning.classList.add('sc-context-builder-tree-env-excluded');
       warning.textContent = 'Environment exclusion - Review';
     } else {
@@ -705,11 +710,14 @@ function render_origin_badges(row, context_item) {
 
 /**
  * @param {object} params
- * @returns {HTMLButtonElement}
+ * @param {string} params.icon
+ * @param {string} params.class_name
+ * @param {string} params.label
+ * @param {boolean} [params.interactive]
+ * @returns {HTMLButtonElement|HTMLSpanElement}
  */
 function create_origin_badge(params) {
-  const badge = activeDocument.createElement(params.interactive ? 'button' : 'span');
-  if (params.interactive) badge.type = 'button';
+  const badge = params.interactive ? create_tree_button() : activeDocument.createElement('span');
   badge.className = `sc-context-builder-tree-origin ${params.class_name || ''}`;
   badge.setAttribute('aria-label', params.label);
   setIcon(badge, params.icon);

@@ -93,10 +93,17 @@ export async function render(smart_contexts, params = {}) {
  */
 export async function post_process(smart_contexts, container, params = {}) {
   const disposers = [];
+  /** @type {HTMLDivElement|null} */
   const list_el = container.querySelector(`.${DASHBOARD_LIST_CLASS}`);
+  if (!list_el) throw new Error(`Expected <div> for .${DASHBOARD_LIST_CLASS}`);
   const env = smart_contexts?.env;
 
-  const new_context_btn = container.querySelector('.sc-contexts-dashboard-new');
+  /** @type {HTMLButtonElement|null} */
+  const new_context_el = container.querySelector('.sc-contexts-dashboard-new');
+  const new_context_btn = new_context_el?.matches('button') && new_context_el.namespaceURI === container.namespaceURI
+    ? new_context_el
+    : null
+  ;
   const open_new_context = async () => {
     if (!new_context_btn || new_context_btn.disabled) return;
     new_context_btn.disabled = true;
@@ -120,8 +127,9 @@ export async function post_process(smart_contexts, container, params = {}) {
   new_context_btn?.addEventListener('click', open_new_context);
   disposers.push(() => new_context_btn?.removeEventListener('click', open_new_context));
 
+  /** @type {HTMLButtonElement|null} */
   const help_btn = container.querySelector('button.help');
-  setIcon(help_btn, 'help-circle');
+  if (help_btn) setIcon(help_btn, 'help-circle');
   help_btn?.addEventListener('click', () => {
     window.open(
       'https://smartconnections.app/smart-context/builder/?utm_source=context-list-help#manage-named',

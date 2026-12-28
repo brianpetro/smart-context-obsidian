@@ -104,17 +104,28 @@ function build_named_context_codeblock(context_name) {
  * @returns {Promise<HTMLElement>}
  */
 async function post_process(ctx, container, opts = {}) {
+  /** @type {HTMLDivElement|null} */
   const header_el = container.querySelector('.sc-contexts-dashboard-item-header');
+  /** @type {HTMLButtonElement|null} */
   const menu_btn = container.querySelector('.sc-contexts-dashboard-menu');
+  /** @type {HTMLSpanElement|null} */
   const count_span = container.querySelector('.sc-contexts-dashboard-count');
+  /** @type {HTMLButtonElement|null} */
   const description_preview_btn = container.querySelector('.sc-contexts-dashboard-description-preview');
+  /** @type {HTMLDivElement|null} */
   const detail_el = container.querySelector('.sc-contexts-dashboard-item-detail');
+  /** @type {HTMLTextAreaElement|null} */
   const description_input = container.querySelector('.sc-contexts-dashboard-description-input');
+  /** @type {HTMLButtonElement|null} */
   const description_cancel_btn = container.querySelector('.sc-contexts-dashboard-description-cancel');
+  /** @type {HTMLButtonElement|null} */
   const description_save_btn = container.querySelector('.sc-contexts-dashboard-description-save');
+  /** @type {HTMLDivElement|null} */
   const delete_confirm_el = container.querySelector('.sc-contexts-dashboard-delete-confirm');
   const delete_label_el = delete_confirm_el?.querySelector('.sc-contexts-dashboard-delete-label');
+  /** @type {HTMLButtonElement|null|undefined} */
   const delete_cancel_btn = delete_confirm_el?.querySelector('.sc-contexts-dashboard-delete-cancel');
+  /** @type {HTMLButtonElement|null|undefined} */
   const delete_confirm_btn = delete_confirm_el?.querySelector('.sc-contexts-dashboard-delete-confirm-btn');
   const disposers = [];
 
@@ -123,7 +134,7 @@ async function post_process(ctx, container, opts = {}) {
   let is_saving_description = false;
   let remove_confirm_dismiss_listeners = null;
 
-  setIcon(menu_btn, 'menu');
+  if (menu_btn) setIcon(menu_btn, 'menu');
 
   const resolve_context_name = () => {
     const raw = String(ctx?.data?.name ?? '').trim();
@@ -160,7 +171,9 @@ async function post_process(ctx, container, opts = {}) {
 
   const render_lock = () => {
     const locked = ctx.data.locked === true;
+    /** @type {HTMLSpanElement|null} */
     const status = container.querySelector('.sc-contexts-dashboard-lock');
+    if (!status) throw new Error('Expected <span> for .sc-contexts-dashboard-lock');
     status.hidden = !locked;
     setIcon(status, 'lock');
     status.setAttribute('aria-label', 'Direct updates locked');
@@ -400,7 +413,7 @@ async function post_process(ctx, container, opts = {}) {
 
   header_el?.addEventListener('click', (ev) => {
     if (!is_confirming_delete) return;
-    if (delete_confirm_el?.contains(ev.target)) return;
+    if (delete_confirm_el && ev.composedPath().includes(delete_confirm_el)) return;
     set_confirming_delete(false);
   });
 

@@ -85,7 +85,9 @@ export function post_process(ctx, container, params = {}) {
   let last_rule_count = -1;
 
   const focus_review = () => {
-    container.querySelector('.sc-context-rules-title')?.focus?.();
+    /** @type {HTMLHeadingElement|null} */
+    const title = container.querySelector('.sc-context-rules-title');
+    title?.focus?.();
   };
 
   const render_rules = () => {

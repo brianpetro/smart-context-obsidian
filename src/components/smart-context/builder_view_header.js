@@ -60,12 +60,22 @@ export async function render(ctx, params = {}) {
  * @returns {HTMLElement}
  */
 export function post_process(ctx, container, params = {}) {
+  /** @type {HTMLButtonElement|null} */
   const preview = container.querySelector('.sc-context-builder-description-preview');
+  /** @type {HTMLDivElement|null} */
   const editor = container.querySelector('.sc-context-builder-description-editor');
+  /** @type {HTMLTextAreaElement|null} */
   const input = container.querySelector('.sc-context-builder-description-input');
   const controls = container.querySelector('.sc-context-builder-description-actions');
-  const cancel = controls.querySelector('button');
-  const save = controls.querySelector('.mod-cta');
+  const cancel = controls?.querySelector('button');
+  /** @type {HTMLButtonElement|null|undefined} */
+  const save = controls?.querySelector('.mod-cta');
+  if (!input?.matches('textarea') || input.namespaceURI !== container.namespaceURI) {
+    throw new Error('Expected <textarea> for .sc-context-builder-description-input');
+  }
+  if (!preview || !editor || !cancel || !save) {
+    throw new Error('Missing required context description controls');
+  }
   let disposed = false;
   let saving = false;
   const is_disposed = () => disposed || ctx.deleted || params.is_disposed?.();
