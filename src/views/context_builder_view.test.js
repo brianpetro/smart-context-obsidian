@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { SmartContext } from 'obsidian-smart-env/src/items/smart_context.js';
 import { context_add_items } from 'obsidian-smart-env/src/actions/context/add_items.js';
 import { SMART_DRAG_DATA_TYPE, write_smart_drag_data } from 'obsidian-smart-env/src/utils/smart_drag_drop.js';
@@ -10,85 +11,85 @@ const open_view = (fixture, ctx = fixture.ctx, params = {}) => ContextBuilderVie
   fixture.workspace, { smart_context: ctx, ...params },
 );
 
-test.serial('review view binds the exact unnamed Context and composes the configured review components', async (t) => {
+test('review view binds the exact unnamed Context and composes the configured review components', async (t) => {
   const fixture = create_builder_fixture(t, { is_pro: true });
   // Live identity must not depend on finding an already-persisted row.
   fixture.contexts.delete(fixture.ctx.key);
   const view = await open_view(fixture);
-  t.is(view.smart_context, fixture.ctx);
-  t.is(view.getViewType(), CONTEXT_BUILDER_VIEW_TYPE);
-  t.true(view.builder.classList.contains('sc-context-builder-view'));
-  t.deepEqual(fixture.renders.map((entry) => entry.key), [
+  assert.equal(view.smart_context, fixture.ctx);
+  assert.equal(view.getViewType(), CONTEXT_BUILDER_VIEW_TYPE);
+  assert.equal(view.builder.classList.contains('sc-context-builder-view'), true);
+  assert.deepEqual(fixture.renders.map((entry) => entry.key), [
     'smart_context_builder', 'smart_context_builder_view_header', 'smart_context_builder_tree', 'smart_context_rules_list',
     'smart_context_builder_summary', 'smart_context_builder_primary_control',
   ]);
-  t.true(fixture.renders.every((entry) => entry.ctx === fixture.ctx));
-  t.true(fixture.renders.every((entry) => entry.params.surface === 'context_builder_view'));
-  t.true(fixture.renders.every((entry) => !Object.hasOwn(entry.params, 'view')));
-  t.true(fixture.calls.includes('right'));
-  t.true(fixture.calls.includes('deferred_load'));
-  t.false(fixture.calls.some((call) => call[0] === 'suggestions'));
+  assert.equal(fixture.renders.every((entry) => entry.ctx === fixture.ctx), true);
+  assert.equal(fixture.renders.every((entry) => entry.params.surface === 'context_builder_view'), true);
+  assert.equal(fixture.renders.every((entry) => !Object.hasOwn(entry.params, 'view')), true);
+  assert.equal(fixture.calls.includes('right'), true);
+  assert.equal(fixture.calls.includes('deferred_load'), true);
+  assert.equal(fixture.calls.some((call) => call[0] === 'suggestions'), false);
 });
 
-test.serial('reopening the same Context reuses the view and mounted tree with its review position', async (t) => {
+test('reopening the same Context reuses the view and mounted tree with its review position', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const builder = view.builder;
   const tree = fixture.renders.find((entry) => entry.key === 'smart_context_builder_tree');
   builder.querySelector('.sc-context-builder-review').scrollTop = 87;
-  t.is(await open_view(fixture), view);
-  t.is(view.builder, builder);
-  t.is(fixture.renders.filter((entry) => entry.key === tree.key).length, 1);
-  t.deepEqual(view.getState(), { context_key: fixture.ctx.key, scroll_top: 87 });
-  t.is(fixture.calls.filter((call) => call === 'right').length, 1);
+  assert.equal(await open_view(fixture), view);
+  assert.equal(view.builder, builder);
+  assert.equal(fixture.renders.filter((entry) => entry.key === tree.key).length, 1);
+  assert.deepEqual(view.getState(), { context_key: fixture.ctx.key, scroll_top: 87 });
+  assert.equal(fixture.calls.filter((call) => call === 'right').length, 1);
 });
 
-test.serial('switching Contexts replaces only the review surface and removes the old subscriptions', async (t) => {
+test('switching Contexts replaces only the review surface and removes the old subscriptions', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const previous = view.builder;
   const second = fixture.create_context('second', { name: 'Second' });
   const count_before = fixture.listeners.get('context:updated').size;
   previous.querySelector('.sc-context-builder-review').scrollTop = 50;
-  t.is(await open_view(fixture, second), view);
-  t.is(view.smart_context, second);
-  t.false(previous.isConnected);
-  t.is(fixture.listeners.get('context:updated').size, count_before);
-  t.is(view.getState().scroll_top, 0);
+  assert.equal(await open_view(fixture, second), view);
+  assert.equal(view.smart_context, second);
+  assert.equal(previous.isConnected, false);
+  assert.equal(fixture.listeners.get('context:updated').size, count_before);
+  assert.equal(view.getState().scroll_top, 0);
   fixture.ctx.deleted = true;
   fixture.ctx.emit_event('context:deleted');
-  t.is(view.smart_context, second);
-  t.is(view.builder.querySelector('input').value, 'Second');
+  assert.equal(view.smart_context, second);
+  assert.equal(view.builder.querySelector('input').value, 'Second');
 });
 
-test.serial('view restoration stores only identity and scroll, and deleted Contexts do not resurrect', async (t) => {
+test('view restoration stores only identity and scroll, and deleted Contexts do not resurrect', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   await view.setState({ context_key: fixture.ctx.key, scroll_top: 12, context_items: { private: true } }, {});
-  t.deepEqual(Object.keys(view.getState()), ['context_key', 'scroll_top']);
+  assert.deepEqual(Object.keys(view.getState()), ['context_key', 'scroll_top']);
   fixture.ctx.deleted = true;
   fixture.ctx.emit_event('context:deleted');
   await fixture.settle();
-  t.is(view.smart_context, null);
-  t.is(view.builder, null);
-  t.regex(view.container.children[0].textContent, /unavailable/);
+  assert.equal(view.smart_context, null);
+  assert.equal(view.builder, null);
+  assert.match(view.container.children[0].textContent, /unavailable/);
   await view.setState({ context_key: 'missing', scroll_top: 33 }, {});
-  t.is(view.smart_context, null);
-  t.deepEqual(view.getState(), { context_key: 'missing', scroll_top: 33 });
-  t.is(fixture.listeners.get('context:updated').size, 0);
+  assert.equal(view.smart_context, null);
+  assert.deepEqual(view.getState(), { context_key: 'missing', scroll_top: 33 });
+  assert.equal(fixture.listeners.get('context:updated').size, 0);
 });
 
-test.serial('a restored named Context resolves by key and restores its review scroll', async (t) => {
+test('a restored named Context resolves by key and restores its review scroll', async (t) => {
   const fixture = create_builder_fixture(t, { data: { name: 'Saved review' } });
   const view = await ContextBuilderView.open(fixture.workspace, {
     state: { context_key: fixture.ctx.key, scroll_top: 42 },
   });
-  t.is(view.smart_context, fixture.ctx);
-  t.is(view.getState().scroll_top, 42);
-  t.is(view.builder.querySelector('input').value, 'Saved review');
+  assert.equal(view.smart_context, fixture.ctx);
+  assert.equal(view.getState().scroll_top, 42);
+  assert.equal(view.builder.querySelector('input').value, 'Saved review');
 });
 
-test.serial('review source opening focuses a document leaf and preserves the original event', async (t) => {
+test('review source opening focuses a document leaf and preserves the original event', async (t) => {
   const fixture = create_builder_fixture(t);
   const source_leaf = fixture.workspace.getLeaf('tab');
   fixture.workspace.setActiveLeaf(source_leaf, { focus: true });
@@ -97,26 +98,26 @@ test.serial('review source opening focuses a document leaf and preserves the ori
   const item = fixture.ctx.context_items.filter()[0];
   await view.open_item(item, event);
   const active = fixture.calls.filter((call) => call[0] === 'active').at(-1);
-  t.is(active[1], source_leaf);
-  t.deepEqual(active[2], { focus: true });
-  t.deepEqual(fixture.calls.at(-1), ['source', 'a.md', event]);
-  t.truthy(view.builder);
+  assert.equal(active[1], source_leaf);
+  assert.deepEqual(active[2], { focus: true });
+  assert.deepEqual(fixture.calls.at(-1), ['source', 'a.md', event]);
+  assert.ok(view.builder);
 });
 
-test.serial('mobile review uses a reusable document tab and never replaces itself with a source', async (t) => {
+test('mobile review uses a reusable document tab and never replaces itself with a source', async (t) => {
   const fixture = create_builder_fixture(t, { mobile: true });
   const view = await open_view(fixture);
-  t.false(fixture.calls.includes('right'));
-  t.false(fixture.calls.includes('expand'));
-  t.is(fixture.workspace.recent, view.leaf);
+  assert.equal(fixture.calls.includes('right'), false);
+  assert.equal(fixture.calls.includes('expand'), false);
+  assert.equal(fixture.workspace.recent, view.leaf);
   await view.open_item(fixture.ctx.context_items.filter()[0], {});
-  t.not(fixture.workspace.recent, view.leaf);
-  t.is(await open_view(fixture), view);
-  t.truthy(view.builder);
-  t.is(fixture.leaves.length, 2);
+  assert.notEqual(fixture.workspace.recent, view.leaf);
+  assert.equal(await open_view(fixture), view);
+  assert.ok(view.builder);
+  assert.equal(fixture.leaves.length, 2);
 });
 
-test.serial('closing during review rendering disposes the late surface without mounting it', async (t) => {
+test('closing during review rendering disposes the late surface without mounting it', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const pending = deferred();
@@ -127,14 +128,14 @@ test.serial('closing during review rendering disposes the late surface without m
   const rendering = view.render_view();
   await view.onClose();
   pending.resolve(late);
-  t.false(await rendering);
-  t.is(late.dataset.contextBuilderDisposed, 'true');
-  t.is(view.builder, null);
-  t.is(view.container.children.length, 0);
-  t.false(await view.render_view());
+  assert.equal(await rendering, false);
+  assert.equal(late.dataset.contextBuilderDisposed, 'true');
+  assert.equal(view.builder, null);
+  assert.equal(view.container.children.length, 0);
+  assert.equal(await view.render_view(), false);
 });
 
-test.serial('late render completion cannot replace a newer Context surface', async (t) => {
+test('late render completion cannot replace a newer Context surface', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const pending = deferred();
@@ -148,30 +149,30 @@ test.serial('late render completion cannot replace a newer Context surface', asy
   view.smart_context = delayed_ctx;
   const delayed_render = view.render_view();
   view.smart_context = next_ctx;
-  t.true(await view.render_view());
+  assert.equal(await view.render_view(), true);
   const next_builder = view.builder;
   pending.resolve(fixture.builder_element());
-  t.false(await delayed_render);
-  t.is(view.builder, next_builder);
-  t.is(view.smart_context, next_ctx);
+  assert.equal(await delayed_render, false);
+  assert.equal(view.builder, next_builder);
+  assert.equal(view.smart_context, next_ctx);
 });
 
-test.serial('render failure remains visible and retry can use the same Context', async (t) => {
+test('render failure remains visible and retry can use the same Context', async (t) => {
   const fixture = create_builder_fixture(t);
   const render_component = fixture.env.smart_components.render_component;
   fixture.env.smart_components.render_component = () => { throw new Error('render failed'); };
-  t.is(await open_view(fixture), null);
+  assert.equal(await open_view(fixture), null);
   const view = fixture.leaves[0].view;
-  t.regex(view.container.children[0].textContent, /could not render/);
-  t.is(view.builder, null);
-  t.true(fixture.notifications.length > 0);
+  assert.match(view.container.children[0].textContent, /could not render/);
+  assert.equal(view.builder, null);
+  assert.equal(fixture.notifications.length > 0, true);
   fixture.env.smart_components.render_component = render_component;
-  t.true(await view.render_view());
-  t.is(view.smart_context, fixture.ctx);
-  t.truthy(view.builder);
+  assert.equal(await view.render_view(), true);
+  assert.equal(view.smart_context, fixture.ctx);
+  assert.ok(view.builder);
 });
 
-test.serial('close during initialization prevents later DOM and hover registrations', async (t) => {
+test('close during initialization prevents later DOM and hover registrations', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const pending = deferred();
@@ -183,24 +184,24 @@ test.serial('close during initialization prevents later DOM and hover registrati
   const count = fixture.calls.filter((call) => call === 'register_hover').length;
   pending.resolve();
   await initializing;
-  t.is(fixture.calls.filter((call) => call === 'register_hover').length, count);
-  t.is(view.container.children.length, 0);
+  assert.equal(fixture.calls.filter((call) => call === 'register_hover').length, count);
+  assert.equal(view.container.children.length, 0);
 });
 
-test.serial('closed view rejects source navigation and repeated close leaves no Context subscriptions', async (t) => {
+test('closed view rejects source navigation and repeated close leaves no Context subscriptions', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   await view.onClose();
   const count = fixture.calls.length;
-  t.false(await view.open_item(fixture.ctx.context_items.filter()[0], {}));
-  t.is(fixture.calls.length, count);
+  assert.equal(await view.open_item(fixture.ctx.context_items.filter()[0], {}), false);
+  assert.equal(fixture.calls.length, count);
   await view.onClose();
   for (const key of ['context:updated', 'context:deleted', 'context:named', 'context:renamed']) {
-    t.is(fixture.listeners.get(key)?.size || 0, 0);
+    assert.equal(fixture.listeners.get(key)?.size || 0, 0);
   }
 });
 
-test.serial('a later open supersedes a slow earlier request instead of returning the wrong Context', async (t) => {
+test('a later open supersedes a slow earlier request instead of returning the wrong Context', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const pending = deferred();
@@ -213,20 +214,20 @@ test.serial('a later open supersedes a slow earlier request instead of returning
   };
   const earlier = open_view(fixture, second);
   await fixture.settle();
-  t.is(await open_view(fixture, third), view);
+  assert.equal(await open_view(fixture, third), view);
   pending.resolve(fixture.builder_element());
-  t.is(await earlier, null);
-  t.is(view.smart_context, third);
-  t.is(view.getState().context_key, 'third');
+  assert.equal(await earlier, null);
+  assert.equal(view.smart_context, third);
+  assert.equal(view.getState().context_key, 'third');
 });
 
-test.serial('same-Context view state restoration updates the mounted scroll without rerendering', async (t) => {
+test('same-Context view state restoration updates the mounted scroll without rerendering', async (t) => {
   const fixture = create_builder_fixture(t);
   const view = await open_view(fixture);
   const builder = view.builder;
   await view.setState({ context_key: fixture.ctx.key, scroll_top: 73 }, {});
-  t.is(view.builder, builder);
-  t.is(view.getState().scroll_top, 73);
+  assert.equal(view.builder, builder);
+  assert.equal(view.getState().scroll_top, 73);
 });
 
 function data_transfer(data = {}) {
@@ -262,7 +263,7 @@ function prepare_drop(fixture, ctx = fixture.ctx) {
   return additions;
 }
 
-test.serial('native navigator file/URI batches add once through the configured action and refresh the same view', async (t) => {
+test('native navigator file/URI batches add once through the configured action and refresh the same view', async (t) => {
   const fixture = create_builder_fixture(t, { data: { context_items: {} } });
   const additions = prepare_drop(fixture);
   const original_render = fixture.env.smart_components.render_component;
@@ -272,7 +273,7 @@ test.serial('native navigator file/URI batches add once through the configured a
   ;
   const view = await open_view(fixture);
   const builder = view.builder;
-  t.false(builder.querySelector('.sc-context-builder-empty').hidden);
+  assert.equal(builder.querySelector('.sc-context-builder-empty').hidden, false);
   const transfer = data_transfer({
     'text/plain': 'Projects/Alpha.md\nProjects/Alpha.md',
     'text/uri-list': 'obsidian://open?vault=Notes&file=Projects%2FNested%2FBeta',
@@ -283,39 +284,39 @@ test.serial('native navigator file/URI batches add once through the configured a
     preventDefault() { prevented = true; }, stopPropagation() { stopped = true; },
   });
   await fixture.frame();
-  t.true(prevented);
-  t.true(stopped);
-  t.deepEqual(additions, [{ items: ['Projects/Nested/Beta.md', 'Projects/Alpha.md'] }]);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), additions[0].items);
-  t.is(view.builder, builder);
-  t.truthy(builder.querySelector('[data-item-key="Projects/Alpha.md"]'));
-  t.is(fixture.notifications.length, 0);
-  t.true(builder.querySelector('.sc-context-builder-empty').hidden);
-  t.false(builder.querySelector('.sc-context-builder-tree').hidden);
-  t.is(builder.querySelector('.sc-context-builder-ui-summary').children[0].textContent, '2 sources');
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+  assert.deepEqual(additions, [{ items: ['Projects/Nested/Beta.md', 'Projects/Alpha.md'] }]);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), additions[0].items);
+  assert.equal(view.builder, builder);
+  assert.ok(builder.querySelector('[data-item-key="Projects/Alpha.md"]'));
+  assert.equal(fixture.notifications.length, 0);
+  assert.equal(builder.querySelector('.sc-context-builder-empty').hidden, true);
+  assert.equal(builder.querySelector('.sc-context-builder-tree').hidden, false);
+  assert.equal(builder.querySelector('.sc-context-builder-ui-summary').children[0].textContent, '2 sources');
 });
 
-test.serial('native folder drop expands the existing file selection contract without adding a folder rule', async (t) => {
+test('native folder drop expands the existing file selection contract without adding a folder rule', async (t) => {
   const fixture = create_builder_fixture(t, { is_pro: true });
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
   await view.builder.dispatch('drop', { dataTransfer: data_transfer({ 'text/plain': 'Projects' }) });
-  t.deepEqual(additions, [{ items: ['Projects/Alpha.md', 'Projects/Nested/Beta.md'] }]);
-  t.false(Object.hasOwn(fixture.ctx.data.context_items, 'Projects'));
-  t.false(Object.hasOwn(fixture.ctx.data.context_items, 'ProjectsExtra/Other.md'));
+  assert.deepEqual(additions, [{ items: ['Projects/Alpha.md', 'Projects/Nested/Beta.md'] }]);
+  assert.equal(Object.hasOwn(fixture.ctx.data.context_items, 'Projects'), false);
+  assert.equal(Object.hasOwn(fixture.ctx.data.context_items, 'ProjectsExtra/Other.md'), false);
 });
 
-test.serial('native image/PDF paths and in-vault file-list entries keep the shared resolver behavior', async (t) => {
+test('native image/PDF paths and in-vault file-list entries keep the shared resolver behavior', async (t) => {
   const fixture = create_builder_fixture(t);
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
   const transfer = data_transfer({ 'text/plain': 'Images/Diagram.png\nFiles/Reference.pdf' });
   transfer.files = [{ path: '/vault/Projects/Alpha.md' }];
   await view.builder.dispatch('drop', { dataTransfer: transfer });
-  t.deepEqual(additions[0].items, ['Projects/Alpha.md', 'Images/Diagram.png', 'Files/Reference.pdf']);
+  assert.deepEqual(additions[0].items, ['Projects/Alpha.md', 'Images/Diagram.png', 'Files/Reference.pdf']);
 });
 
-test.serial('Smart source/block identities take precedence over native text and deduplicate', async (t) => {
+test('Smart source/block identities take precedence over native text and deduplicate', async (t) => {
   const fixture = create_builder_fixture(t);
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
@@ -323,10 +324,10 @@ test.serial('Smart source/block identities take precedence over native text and 
   const source = fixture.env.smart_sources.get('Projects/Alpha.md');
   write_smart_drag_data(transfer, [source, source, fixture.env.smart_blocks.get('Projects/Alpha.md#Heading')]);
   await view.builder.dispatch('drop', { dataTransfer: transfer });
-  t.deepEqual(additions, [{ items: ['Projects/Alpha.md', 'Projects/Alpha.md#Heading'] }]);
+  assert.deepEqual(additions, [{ items: ['Projects/Alpha.md', 'Projects/Alpha.md#Heading'] }]);
 });
 
-test.serial('invalid/unsupported Smart data fails closed and never falls back to native file data', async (t) => {
+test('invalid/unsupported Smart data fails closed and never falls back to native file data', async (t) => {
   const fixture = create_builder_fixture(t);
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
@@ -338,30 +339,30 @@ test.serial('invalid/unsupported Smart data fails closed and never falls back to
     data_transfer({ 'text/plain': '/outside/Projects/Alpha.md' }),
     data_transfer({ 'text/plain': 'Unknown path' }),
   ]) await view.builder.dispatch('drop', { dataTransfer: transfer });
-  t.is(additions.length, 0);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md']);
+  assert.equal(additions.length, 0);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md']);
 });
 
-test.serial('drag feedback uses copy, does not read protected dragover data, and resets on leave/end/blur', async (t) => {
+test('drag feedback uses copy, does not read protected dragover data, and resets on leave/end/blur', async (t) => {
   const fixture = create_builder_fixture(t);
   prepare_drop(fixture);
   const view = await open_view(fixture);
   const transfer = { getData() { throw new Error('Protected until drop'); } };
   await view.builder.dispatch('dragenter', { dataTransfer: transfer });
-  t.true(view.builder.classList.contains('is-drag-over'));
-  t.is(transfer.dropEffect, 'copy');
+  assert.equal(view.builder.classList.contains('is-drag-over'), true);
+  assert.equal(transfer.dropEffect, 'copy');
   await view.builder.dispatch('dragleave', { relatedTarget: view.builder.querySelector('.sc-context-builder-review') });
-  t.true(view.builder.classList.contains('is-drag-over'));
+  assert.equal(view.builder.classList.contains('is-drag-over'), true);
   await view.builder.dispatch('dragleave');
-  t.false(view.builder.classList.contains('is-drag-over'));
+  assert.equal(view.builder.classList.contains('is-drag-over'), false);
   for (const event_name of ['dragend', 'blur']) {
     await view.builder.dispatch('dragover', { dataTransfer: transfer });
     await fixture.doc.defaultView.dispatch(event_name);
-    t.false(view.builder.classList.contains('is-drag-over'));
+    assert.equal(view.builder.classList.contains('is-drag-over'), false);
   }
 });
 
-test.serial('dropping into name or description editors keeps native editing and never mutates membership', async (t) => {
+test('dropping into name or description editors keeps native editing and never mutates membership', async (t) => {
   const fixture = create_builder_fixture(t);
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
@@ -371,13 +372,13 @@ test.serial('dropping into name or description editors keeps native editing and 
     const event = { target, dataTransfer: data_transfer({ 'text/plain': 'Projects/Alpha.md' }), preventDefault() { prevented = true; } };
     await view.builder.dispatch('dragover', event);
     await view.builder.dispatch('drop', event);
-    t.false(prevented);
-    t.false(view.builder.classList.contains('is-drag-over'));
+    assert.equal(prevented, false);
+    assert.equal(view.builder.classList.contains('is-drag-over'), false);
   }
-  t.is(additions.length, 0);
+  assert.equal(additions.length, 0);
 });
 
-test.serial('failed add actions report errors without inventing rollback or leaving drag feedback', async (t) => {
+test('failed add actions report errors without inventing rollback or leaving drag feedback', async (t) => {
   const fixture = create_builder_fixture(t);
   prepare_drop(fixture);
   const view = await open_view(fixture);
@@ -389,40 +390,40 @@ test.serial('failed add actions report errors without inventing rollback or leav
   await view.builder.dispatch('dragenter', { dataTransfer: transfer });
   await view.builder.dispatch('drop', { dataTransfer: transfer });
   await fixture.frame();
-  t.false(view.builder.classList.contains('is-drag-over'));
-  t.truthy(fixture.ctx.data.context_items['Projects/Alpha.md']);
-  t.falsy(fixture.ctx.data.context_items['Projects/Nested/Beta.md']);
-  t.is(fixture.notifications.at(-1).event_source, 'context_builder_view.drop');
-  t.is(fixture.notifications.at(-1).details, 'Partial write failure');
-  t.truthy(view.builder.querySelector('[data-item-key="Projects/Alpha.md"]'));
+  assert.equal(view.builder.classList.contains('is-drag-over'), false);
+  assert.ok(fixture.ctx.data.context_items['Projects/Alpha.md']);
+  assert.ok(!fixture.ctx.data.context_items['Projects/Nested/Beta.md']);
+  assert.equal(fixture.notifications.at(-1).event_source, 'context_builder_view.drop');
+  assert.equal(fixture.notifications.at(-1).details, 'Partial write failure');
+  assert.ok(view.builder.querySelector('[data-item-key="Projects/Alpha.md"]'));
 });
 
-test.serial('closing or switching views removes drop handlers, window listeners and stale mutation callbacks', async (t) => {
+test('closing or switching views removes drop handlers, window listeners and stale mutation callbacks', async (t) => {
   const fixture = create_builder_fixture(t);
   const additions = prepare_drop(fixture);
   const view = await open_view(fixture);
   const previous = view.builder;
   const stale_drop = [...previous.listeners.get('drop')][0];
   await open_view(fixture); // reuse must not duplicate handlers
-  t.is(previous.listeners.get('drop').size, 1);
+  assert.equal(previous.listeners.get('drop').size, 1);
   const second = fixture.create_context('second');
   const second_additions = prepare_drop(fixture, second);
   await open_view(fixture, second);
-  t.is(previous.listeners.get('drop').size, 0);
-  t.is(fixture.doc.defaultView.listeners.get('blur').size, 1);
+  assert.equal(previous.listeners.get('drop').size, 0);
+  assert.equal(fixture.doc.defaultView.listeners.get('blur').size, 1);
   const event = { target: previous, dataTransfer: data_transfer({ 'text/plain': 'Projects/Alpha.md' }) };
   await stale_drop(event);
-  t.is(additions.length, 0);
+  assert.equal(additions.length, 0);
   const mounted = view.builder;
   await mounted.dispatch('drop', { dataTransfer: event.dataTransfer });
-  t.is(second_additions.length, 1);
+  assert.equal(second_additions.length, 1);
   await view.onClose();
-  t.is(mounted.listeners.get('drop').size, 0);
-  t.is(fixture.doc.defaultView.listeners.get('blur').size, 0);
-  t.is(fixture.doc.defaultView.listeners.get('dragend').size, 0);
+  assert.equal(mounted.listeners.get('drop').size, 0);
+  assert.equal(fixture.doc.defaultView.listeners.get('blur').size, 0);
+  assert.equal(fixture.doc.defaultView.listeners.get('dragend').size, 0);
 });
 
-test.serial('an accepted asynchronous drop remains bound to the originating Context across a switch', async (t) => {
+test('an accepted asynchronous drop remains bound to the originating Context across a switch', async (t) => {
   const fixture = create_builder_fixture(t);
   prepare_drop(fixture);
   const pending = deferred();
@@ -436,7 +437,7 @@ test.serial('an accepted asynchronous drop remains bound to the originating Cont
   await open_view(fixture, second);
   pending.resolve();
   await dropping;
-  t.truthy(fixture.ctx.data.context_items['Projects/Alpha.md']);
-  t.falsy(second.data.context_items['Projects/Alpha.md']);
-  t.is(view.smart_context, second);
+  assert.ok(fixture.ctx.data.context_items['Projects/Alpha.md']);
+  assert.ok(!second.data.context_items['Projects/Alpha.md']);
+  assert.equal(view.smart_context, second);
 });

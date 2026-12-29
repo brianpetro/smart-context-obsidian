@@ -1,7 +1,8 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { build_codeblock_entries } from './build_codeblock_entries.js';
 
-test('build_codeblock_entries keeps named context line without expanded items', (t) => {
+test('build_codeblock_entries keeps named context line without expanded items', () => {
   const entries = build_codeblock_entries({
     context_items: {
       'some name': {
@@ -11,10 +12,10 @@ test('build_codeblock_entries keeps named context line without expanded items', 
     },
   });
 
-  t.deepEqual(entries, ['ctx:: some name']);
+  assert.deepEqual(entries, ['ctx:: some name']);
 });
 
-test('build_codeblock_entries serializes durable exclusions after inclusions', (t) => {
+test('build_codeblock_entries serializes durable exclusions after inclusions', () => {
   const entries = build_codeblock_entries({
     context_items: {
       'public.md': {
@@ -33,14 +34,14 @@ test('build_codeblock_entries serializes durable exclusions after inclusions', (
     },
   });
 
-  t.deepEqual(entries, [
+  assert.deepEqual(entries, [
     'ctx:: Shared',
     'public.md',
     '!private.md',
   ]);
 });
 
-test('build_codeblock_entries compresses folder items and preserves exclusions', (t) => {
+test('build_codeblock_entries compresses folder items and preserves exclusions', () => {
   const entries = build_codeblock_entries({
     context_items: {
       'external:../repo/src/index.js': {
@@ -60,14 +61,14 @@ test('build_codeblock_entries compresses folder items and preserves exclusions',
     },
   });
 
-  t.deepEqual(entries, [
+  assert.deepEqual(entries, [
     '../repo/src/index.js',
     '../repo/src/lib/util.js',
     '!*.test.js',
   ]);
 });
 
-test('build_codeblock_entries sorts alphabetically, number of segments, and then separate exclude items to the end', (t) => {
+test('build_codeblock_entries sorts alphabetically, number of segments, and then separate exclude items to the end', () => {
   const entries = build_codeblock_entries({
     context_items: 
     {
@@ -90,7 +91,7 @@ test('build_codeblock_entries sorts alphabetically, number of segments, and then
     },
   });
 
-  t.deepEqual(entries, [
+  assert.deepEqual(entries, [
     '../repo-full/',
     '../repo/src/index.js',
     '../repo/src/lib/util.js',
@@ -98,7 +99,7 @@ test('build_codeblock_entries sorts alphabetically, number of segments, and then
   ]);
 });
 
-test('build_codeblock_entries uses explicit identity for extensionless files, folders, blocks, and external exclusions', (t) => {
+test('build_codeblock_entries uses explicit identity for extensionless files, folders, blocks, and external exclusions', () => {
   const entries = build_codeblock_entries({
     context_items: {
       README: {
@@ -131,8 +132,8 @@ test('build_codeblock_entries uses explicit identity for extensionless files, fo
     },
   });
 
-  t.true(entries.includes('README'));
-  t.true(entries.includes('notes.md/'));
-  t.true(entries.includes('notes/a.md#Heading'));
-  t.true(entries.includes('!../../cache/'));
+  assert.equal(entries.includes('README'), true);
+  assert.equal(entries.includes('notes.md/'), true);
+  assert.equal(entries.includes('notes/a.md#Heading'), true);
+  assert.equal(entries.includes('!../../cache/'), true);
 });

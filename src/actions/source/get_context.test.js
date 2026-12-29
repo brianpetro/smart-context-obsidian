@@ -1,10 +1,11 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   build_context_items_from_graphs,
   source_get_context,
 } from './get_context.js';
 
-test('build_context_items_from_graphs marks inlink-only items', (t) => {
+test('build_context_items_from_graphs marks inlink-only items', () => {
   const root_source = { outlinks: [] };
   const outlink_graph = [
     { depth: 0, item: { key: 'root', mtime: 1, size: 10 } },
@@ -22,10 +23,10 @@ test('build_context_items_from_graphs marks inlink-only items', (t) => {
     root_source,
   });
 
-  t.is(context_items.root.inlink, false);
-  t.is(context_items.out.inlink, false);
-  t.is(context_items.in.inlink, true);
-  t.is(context_items.in.d, 1);
+  assert.equal(context_items.root.inlink, false);
+  assert.equal(context_items.out.inlink, false);
+  assert.equal(context_items.in.inlink, true);
+  assert.equal(context_items.in.d, 1);
 });
 
 
@@ -88,16 +89,16 @@ function create_source_graph() {
   };
 }
 
-test('source_get_context limits traversal and removes stale linked items', async (t) => {
+test('source_get_context limits traversal and removes stale linked items', async () => {
   const { root, first, second } = create_source_graph();
 
   const depth_two = await source_get_context.call(root, {
     direction: 'out',
     link_depth: 2,
   });
-  t.true(Boolean(depth_two.data.context_items[root.key]));
-  t.true(Boolean(depth_two.data.context_items[first.key]));
-  t.true(Boolean(depth_two.data.context_items[second.key]));
+  assert.equal(Boolean(depth_two.data.context_items[root.key]), true);
+  assert.equal(Boolean(depth_two.data.context_items[first.key]), true);
+  assert.equal(Boolean(depth_two.data.context_items[second.key]), true);
 
   depth_two.data.context_items['Notes/Manual.md'] = {
     key: 'Notes/Manual.md',
@@ -108,16 +109,16 @@ test('source_get_context limits traversal and removes stale linked items', async
     direction: 'out',
     link_depth: 0,
   });
-  t.true(Boolean(depth_zero.data.context_items[root.key]));
-  t.true(Boolean(depth_zero.data.context_items['Notes/Manual.md']));
-  t.false(Boolean(depth_zero.data.context_items[first.key]));
-  t.false(Boolean(depth_zero.data.context_items[second.key]));
+  assert.equal(Boolean(depth_zero.data.context_items[root.key]), true);
+  assert.equal(Boolean(depth_zero.data.context_items['Notes/Manual.md']), true);
+  assert.equal(Boolean(depth_zero.data.context_items[first.key]), false);
+  assert.equal(Boolean(depth_zero.data.context_items[second.key]), false);
 });
 
-test('source_get_context rejects an invalid link_depth', async (t) => {
+test('source_get_context rejects an invalid link_depth', async () => {
   const { root } = create_source_graph();
 
-  await t.throwsAsync(
+  await assert.rejects(
     () => source_get_context.call(root, { link_depth: 6 }),
     { message: 'link_depth must be an integer from 0 through 5.' },
   );

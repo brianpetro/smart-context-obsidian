@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { smart_contexts_open_new } from './open_new.js';
 
 function build_scope(params = {}) {
@@ -35,7 +36,7 @@ function build_scope(params = {}) {
   return { scope, created, opened };
 }
 
-test('normal Builder starts from the active note', (t) => {
+test('normal Builder starts from the active note', () => {
   const { scope, created, opened } = build_scope({
     active_path: 'Current.md',
     active_source_key: 'Current.md',
@@ -43,8 +44,8 @@ test('normal Builder starts from the active note', (t) => {
 
   smart_contexts_open_new.call(scope);
 
-  t.deepEqual(created[0].opts.add_items, ['Current.md']);
-  t.deepEqual(opened[0].builder_params.origin, {
+  assert.deepEqual(created[0].opts.add_items, ['Current.md']);
+  assert.deepEqual(opened[0].builder_params.origin, {
     kind: 'active_note',
     source_path: 'Current.md',
     selection_count: 1,
@@ -52,7 +53,7 @@ test('normal Builder starts from the active note', (t) => {
   });
 });
 
-test('explicit empty seeds keep the Builder empty', (t) => {
+test('explicit empty seeds keep the Builder empty', () => {
   const { scope, created, opened } = build_scope({
     active_path: 'Current.md',
     active_source_key: 'Current.md',
@@ -62,15 +63,15 @@ test('explicit empty seeds keep the Builder empty', (t) => {
     add_items: [],
   });
 
-  t.deepEqual(created[0].opts.add_items, []);
-  t.deepEqual(opened[0].builder_params.origin, {
+  assert.deepEqual(created[0].opts.add_items, []);
+  assert.deepEqual(opened[0].builder_params.origin, {
     kind: 'empty',
     selection_count: 0,
     seeded_keys: [],
   });
 });
 
-test('start_empty keeps the Builder empty without explicit seeds', (t) => {
+test('start_empty keeps the Builder empty without explicit seeds', () => {
   const { scope, created, opened } = build_scope({
     active_path: 'Current.md',
     active_source_key: 'Current.md',
@@ -80,15 +81,15 @@ test('start_empty keeps the Builder empty without explicit seeds', (t) => {
     start_empty: true,
   });
 
-  t.deepEqual(created[0].opts.add_items, []);
-  t.deepEqual(opened[0].builder_params.origin, {
+  assert.deepEqual(created[0].opts.add_items, []);
+  assert.deepEqual(opened[0].builder_params.origin, {
     kind: 'empty',
     selection_count: 0,
     seeded_keys: [],
   });
 });
 
-test('explicit seeds and origin win over active-note defaults', (t) => {
+test('explicit seeds and origin win over active-note defaults', () => {
   const { scope, created, opened } = build_scope({
     active_path: 'Current.md',
   });
@@ -101,15 +102,15 @@ test('explicit seeds and origin win over active-note defaults', (t) => {
     },
   });
 
-  t.deepEqual(created[0].opts.add_items, ['A.md', 'B.md']);
-  t.deepEqual(opened[0].builder_params.origin, {
+  assert.deepEqual(created[0].opts.add_items, ['A.md', 'B.md']);
+  assert.deepEqual(opened[0].builder_params.origin, {
     kind: 'file_selection',
     selection_count: 2,
     seeded_keys: ['A.md', 'B.md'],
   });
 });
 
-test('structured seeds preserve item metadata while deduplicating by key', (t) => {
+test('structured seeds preserve item metadata while deduplicating by key', () => {
   const { scope, created, opened } = build_scope();
   const scored_item = {
     key: 'A.md',
@@ -124,12 +125,12 @@ test('structured seeds preserve item metadata while deduplicating by key', (t) =
     ],
   });
 
-  t.is(created[0].opts.add_items[0], scored_item);
-  t.deepEqual(created[0].opts.add_items, [
+  assert.equal(created[0].opts.add_items[0], scored_item);
+  assert.deepEqual(created[0].opts.add_items, [
     scored_item,
     { path: 'B.md', origin: 'lookup' },
   ]);
-  t.deepEqual(opened[0].builder_params.origin, {
+  assert.deepEqual(opened[0].builder_params.origin, {
     kind: 'preselected',
     selection_count: 2,
     seeded_keys: ['A.md', 'B.md'],

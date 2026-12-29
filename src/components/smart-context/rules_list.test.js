@@ -1,11 +1,12 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { SmartContext } from 'smart-contexts/smart_context.js';
 import {
   get_named_context_rules,
   remove_named_context_rule,
 } from './rules_list.js';
 
-test('get_named_context_rules returns direct named-context rules', (t) => {
+test('get_named_context_rules returns direct named-context rules', () => {
   const ctx = {
     data: {
       context_items: {
@@ -20,13 +21,13 @@ test('get_named_context_rules returns direct named-context rules', (t) => {
     },
   };
 
-  t.deepEqual(get_named_context_rules(ctx), [{
+  assert.deepEqual(get_named_context_rules(ctx), [{
     storage_key: 'Alpha',
     name: 'Alpha',
   }]);
 });
 
-test('remove_named_context_rule removes the stored rule and emits one update', (t) => {
+test('remove_named_context_rule removes the stored rule and emits one update', () => {
   const emitted = [];
   const ctx = {
     data: {
@@ -55,12 +56,12 @@ test('remove_named_context_rule removes the stored rule and emits one update', (
     },
   };
 
-  t.true(remove_named_context_rule(ctx, 'Alpha'));
-  t.false(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'Alpha'));
-  t.true(ctx.save_queued);
-  t.is(ctx.save_count, 1);
-  t.deepEqual(ctx.remove_calls, [{ key: 'Alpha', params: { emit_updated: false } }]);
-  t.deepEqual(emitted, [{
+  assert.equal(remove_named_context_rule(ctx, 'Alpha'), true);
+  assert.equal(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'Alpha'), false);
+  assert.equal(ctx.save_queued, true);
+  assert.equal(ctx.save_count, 1);
+  assert.deepEqual(ctx.remove_calls, [{ key: 'Alpha', params: { emit_updated: false } }]);
+  assert.deepEqual(emitted, [{
     event_key: 'context:updated',
     payload: {
       removed_key: 'Alpha',
@@ -69,14 +70,14 @@ test('remove_named_context_rule removes the stored rule and emits one update', (
       event_source: 'context_rules.remove_named_context',
     },
   }]);
-  t.true(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'note.md'));
-  t.false(remove_named_context_rule(ctx, 'Alpha'));
-  t.is(ctx.remove_calls.length, 1);
-  t.is(ctx.save_count, 1);
-  t.is(emitted.length, 1);
+  assert.equal(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'note.md'), true);
+  assert.equal(remove_named_context_rule(ctx, 'Alpha'), false);
+  assert.equal(ctx.remove_calls.length, 1);
+  assert.equal(ctx.save_count, 1);
+  assert.equal(emitted.length, 1);
 });
 
-test('remove_named_context_rule does not remove a direct source', (t) => {
+test('remove_named_context_rule does not remove a direct source', () => {
   const ctx = {
     data: {
       context_items: {
@@ -87,11 +88,11 @@ test('remove_named_context_rule does not remove a direct source', (t) => {
     },
   };
 
-  t.false(remove_named_context_rule(ctx, 'note.md'));
-  t.true(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'note.md'));
+  assert.equal(remove_named_context_rule(ctx, 'note.md'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(ctx.data.context_items, 'note.md'), true);
 });
 
-test('remove_named_context_rule uses the storage key without deleting descendants or exclusions', (t) => {
+test('remove_named_context_rule uses the storage key without deleting descendants or exclusions', () => {
   const exclusion = { key: 'Stored', exclude: true };
   const calls = [];
   const ctx = {
@@ -109,12 +110,12 @@ test('remove_named_context_rule uses the storage key without deleting descendant
     },
   };
 
-  t.true(remove_named_context_rule(ctx, 'Stored'));
-  t.deepEqual(calls, [{ key: 'Stored', params: { emit_updated: false } }]);
-  t.false('Stored' in ctx.data.context_items);
-  t.true('Stored/note.md' in ctx.data.context_items);
-  t.is(ctx.data.exclusions.Stored, exclusion);
-  t.false(remove_named_context_rule(ctx, 'missing'));
-  t.false(remove_named_context_rule(ctx, ''));
-  t.is(calls.length, 1);
+  assert.equal(remove_named_context_rule(ctx, 'Stored'), true);
+  assert.deepEqual(calls, [{ key: 'Stored', params: { emit_updated: false } }]);
+  assert.equal('Stored' in ctx.data.context_items, false);
+  assert.equal('Stored/note.md' in ctx.data.context_items, true);
+  assert.equal(ctx.data.exclusions.Stored, exclusion);
+  assert.equal(remove_named_context_rule(ctx, 'missing'), false);
+  assert.equal(remove_named_context_rule(ctx, ''), false);
+  assert.equal(calls.length, 1);
 });

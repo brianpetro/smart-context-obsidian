@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   env_open_file_selection_in_context_builder,
   menus,
@@ -30,17 +31,17 @@ function create_env() {
   return { env, action_calls };
 }
 
-test('opens selected file-nav items through the existing scoped Builder action', (t) => {
+test('opens selected file-nav items through the existing scoped Builder action', () => {
   const { env, action_calls } = create_env();
 
-  t.true(env_open_file_selection_in_context_builder.call(env, {
+  assert.equal(env_open_file_selection_in_context_builder.call(env, {
     files: [
       { path: 'A.md', extension: 'md' },
       { path: 'Folder', children: [] },
     ],
-  }));
+  }), true);
 
-  t.deepEqual(action_calls, [{
+  assert.deepEqual(action_calls, [{
     add_items: [
       'source:A.md',
       'Folder/A.md',
@@ -59,43 +60,43 @@ test('opens selected file-nav items through the existing scoped Builder action',
   }]);
 });
 
-test('selection action preserves an explicit empty seed set', (t) => {
+test('selection action preserves an explicit empty seed set', () => {
   const { env, action_calls } = create_env();
   env.smart_sources.get = () => null;
   env.smart_sources.filter = () => [];
 
-  t.true(env_open_file_selection_in_context_builder.call(env, {
+  assert.equal(env_open_file_selection_in_context_builder.call(env, {
     files: [{ path: 'Empty', children: [] }],
-  }));
-  t.deepEqual(action_calls[0].add_items, []);
-  t.deepEqual(action_calls[0].origin, {
+  }), true);
+  assert.deepEqual(action_calls[0].add_items, []);
+  assert.deepEqual(action_calls[0].origin, {
     kind: 'file_selection',
     selection_count: 1,
     seeded_keys: [],
   });
 });
 
-test('native selection menu uses the supplied files', (t) => {
+test('native selection menu uses the supplied files', () => {
   const { env } = create_env();
   const menu = menus['obsidian:files-menu'];
   const files = [{ path: 'A.md', extension: 'md' }];
 
-  t.is(menu.title, 'Open selection in Context Builder');
+  assert.equal(menu.title, 'Open selection in Context Builder');
   const params = menu.params({ env, native: { files } });
-  t.is(params.files, files);
-  t.true(menu.when.call({ scope: env, params }));
+  assert.equal(params.files, files);
+  assert.equal(menu.when.call({ scope: env, params }), true);
 });
 
-test('file and link menus reuse the resolved source, including a known miss', (t) => {
+test('file and link menus reuse the resolved source, including a known miss', () => {
   const { env } = create_env();
   const menu = menus['obsidian:file-menu'];
-  t.is(menu, menus['obsidian:link-menu']);
-  env.smart_sources.get = () => t.fail('The native menu already resolved the source.');
+  assert.equal(menu, menus['obsidian:link-menu']);
+  env.smart_sources.get = () => assert.fail('The native menu already resolved the source.');
   const show = (native) => menu.when.call({ scope: env, params: menu.params({ native }) });
   const file = { path: 'A.txt', extension: 'txt' };
-  t.false(show({ folder: { path: 'Folder', children: [] } }));
-  t.false(show({ link_path: 'Missing' }));
-  t.false(show({ file, source_item: null }));
-  t.true(show({ file, source_item: { key: file.path } }));
-  t.true(show({ file: { path: 'A.md', extension: 'md' }, source_item: null }));
+  assert.equal(show({ folder: { path: 'Folder', children: [] } }), false);
+  assert.equal(show({ link_path: 'Missing' }), false);
+  assert.equal(show({ file, source_item: null }), false);
+  assert.equal(show({ file, source_item: { key: file.path } }), true);
+  assert.equal(show({ file: { path: 'A.md', extension: 'md' }, source_item: null }), true);
 });

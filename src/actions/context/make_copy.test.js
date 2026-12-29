@@ -1,7 +1,8 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { context_make_copy } from './make_copy.js';
 
-test('make copy opens the configured Builder', (t) => {
+test('make copy opens the configured Builder', () => {
   const opened = [];
   const collection = {
     new_context(data) {
@@ -39,15 +40,15 @@ test('make copy opens the configured Builder', (t) => {
     event_source: 'test.copy',
   });
 
-  t.is(opened.length, 1);
-  t.is(opened[0].ctx, copied_ctx);
-  t.deepEqual(opened[0].params, {
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].ctx, copied_ctx);
+  assert.deepEqual(opened[0].params, {
     event_source: 'test.copy',
   });
-  t.is(copied_ctx.data.name, 'Shared copy');
-  t.deepEqual(copied_ctx.data.settings, ctx.data.settings);
-  t.not(copied_ctx.data.settings, ctx.data.settings);
-  t.not(
+  assert.equal(copied_ctx.data.name, 'Shared copy');
+  assert.deepEqual(copied_ctx.data.settings, ctx.data.settings);
+  assert.notEqual(copied_ctx.data.settings, ctx.data.settings);
+  assert.notEqual(
     copied_ctx.data.settings.context_items.headings,
     ctx.data.settings.context_items.headings,
   );

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node esbuild.js",
     "build-dev": "node --env-file=.env esbuild.js",
-    "release": "node release.js"
+    "release": "node release.js",
+    "test": "node --import ./test/_obsidian.mjs --test \"src/**/*.test.js\""
   },
   "repository": {
     "type": "git",

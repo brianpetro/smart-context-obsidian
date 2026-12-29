@@ -1,10 +1,11 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { context_toggle_lock } from '../../actions/context/toggle_lock.js';
 import { render as render_list_item } from './list_item.js';
 import { post_process as initialize_primary_control } from './builder_primary_control.js';
 import { create_builder_fixture, create_element } from '../../test_support/context_builder.js';
 
-test.serial('mounted dashboard, Builder, and review controls share live lock state without replacing description inputs', async (t) => {
+test('mounted dashboard, Builder, and review controls share live lock state without replacing description inputs', async (t) => {
   const f = create_builder_fixture(t, { data: { name: 'Launch', locked: false } });
   const create_fragment = f.smart_view.create_doc_fragment;
   f.smart_view.create_doc_fragment = (html) => {
@@ -28,24 +29,24 @@ test.serial('mounted dashboard, Builder, and review controls share live lock sta
     ...surfaces.map((control) => control.querySelector('[data-context-lock]'))];
   const assert_icons = (locked) => {
     for (const state of states()) {
-      t.is(state.hidden, !locked);
-      t.is(state.getAttribute('data-icon'), 'lock');
-      t.is(state.textContent, '');
-      t.is(state.getAttribute('role'), 'img');
-      t.is(state.getAttribute('aria-label'), 'Direct updates locked');
-      t.falsy(state.getAttribute('title'));
-      t.falsy(state.title);
+      assert.equal(state.hidden, !locked);
+      assert.equal(state.getAttribute('data-icon'), 'lock');
+      assert.equal(state.textContent, '');
+      assert.equal(state.getAttribute('role'), 'img');
+      assert.equal(state.getAttribute('aria-label'), 'Direct updates locked');
+      assert.ok(!state.getAttribute('title'));
+      assert.ok(!state.title);
     }
   };
   assert_icons(false);
 
   f.ctx.actions.context_toggle_lock();
   assert_icons(true);
-  t.is(row.querySelector('.sc-contexts-dashboard-description-input'), input);
-  t.is(input.value, 'Keep my draft');
-  t.false(input.disabled === true);
+  assert.equal(row.querySelector('.sc-contexts-dashboard-description-input'), input);
+  assert.equal(input.value, 'Keep my draft');
+  assert.equal(input.disabled === true, false);
 
   f.ctx.actions.context_toggle_lock();
   assert_icons(false);
-  t.is(input.value, 'Keep my draft');
+  assert.equal(input.value, 'Keep my draft');
 });

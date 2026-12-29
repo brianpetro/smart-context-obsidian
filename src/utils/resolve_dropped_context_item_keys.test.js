@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   SMART_DRAG_DATA_TYPE,
   write_smart_drag_data,
@@ -70,7 +71,7 @@ function create_env() {
   };
 }
 
-test('resolve_dropped_context_item_keys resolves Connections and Lookup Smart refs', (t) => {
+test('resolve_dropped_context_item_keys resolves Connections and Lookup Smart refs', () => {
   const env = create_env();
   const data_transfer = create_data_transfer();
   write_smart_drag_data(data_transfer, [
@@ -78,13 +79,13 @@ test('resolve_dropped_context_item_keys resolves Connections and Lookup Smart re
     env.smart_blocks.get('Projects/Alpha.md#Heading'),
   ]);
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
     'Projects/Alpha.md',
     'Projects/Alpha.md#Heading',
   ]);
 });
 
-test('resolve_dropped_context_item_keys does not treat named contexts as ordinary item keys', (t) => {
+test('resolve_dropped_context_item_keys does not treat named contexts as ordinary item keys', () => {
   const env = create_env();
   const data_transfer = create_data_transfer();
   write_smart_drag_data(data_transfer, {
@@ -92,10 +93,10 @@ test('resolve_dropped_context_item_keys does not treat named contexts as ordinar
     key: 'context-1',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys rejects a mixed unsupported Smart batch', (t) => {
+test('resolve_dropped_context_item_keys rejects a mixed unsupported Smart batch', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Projects/Alpha.md',
@@ -108,10 +109,10 @@ test('resolve_dropped_context_item_keys rejects a mixed unsupported Smart batch'
     },
   ]);
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys rejects a mixed unresolved Smart batch', (t) => {
+test('resolve_dropped_context_item_keys rejects a mixed unresolved Smart batch', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Projects/Alpha.md',
@@ -124,63 +125,63 @@ test('resolve_dropped_context_item_keys rejects a mixed unresolved Smart batch',
     },
   ]);
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys resolves native files and media', (t) => {
+test('resolve_dropped_context_item_keys resolves native files and media', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': '/vault/Projects/Clients/Acme/Beta.md\n/vault/Assets/Diagram.png',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
     'Projects/Clients/Acme/Beta.md',
     'Assets/Diagram.png',
   ]);
 });
 
-test('resolve_dropped_context_item_keys resolves File Navigator file objects', (t) => {
+test('resolve_dropped_context_item_keys resolves File Navigator file objects', () => {
   const env = create_env();
   const data_transfer = create_data_transfer();
   data_transfer.files = [
     { path: '/vault/Projects/Clients/Acme/Beta.md' },
   ];
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
     'Projects/Clients/Acme/Beta.md',
   ]);
 });
 
-test('resolve_dropped_context_item_keys expands a uniquely matched nested folder', (t) => {
+test('resolve_dropped_context_item_keys expands a uniquely matched nested folder', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Acme',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), [
     'Projects/Clients/Acme/Beta.md',
   ]);
 });
 
-test('resolve_dropped_context_item_keys does not interpret explicit Markdown text as a folder', (t) => {
+test('resolve_dropped_context_item_keys does not interpret explicit Markdown text as a folder', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Acme.md',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys rejects an ambiguous file basename', (t) => {
+test('resolve_dropped_context_item_keys rejects an ambiguous file basename', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Alpha.md',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys rejects file and folder collisions', (t) => {
+test('resolve_dropped_context_item_keys rejects file and folder collisions', () => {
   const env = create_env();
   env.smart_sources.items['Acme.md'] = {
     key: 'Acme.md',
@@ -192,19 +193,19 @@ test('resolve_dropped_context_item_keys rejects file and folder collisions', (t)
     'text/plain': 'Acme',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys rejects outside-vault absolute paths', (t) => {
+test('resolve_dropped_context_item_keys rejects outside-vault absolute paths', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': '/outside/Projects/Clients/Acme/Beta.md',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys does not fall back when Smart refs do not resolve', (t) => {
+test('resolve_dropped_context_item_keys does not fall back when Smart refs do not resolve', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     'text/plain': 'Projects/Alpha.md',
@@ -214,15 +215,15 @@ test('resolve_dropped_context_item_keys does not fall back when Smart refs do no
     key: 'Missing.md',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });
 
-test('resolve_dropped_context_item_keys does not fall back for malformed Smart data', (t) => {
+test('resolve_dropped_context_item_keys does not fall back for malformed Smart data', () => {
   const env = create_env();
   const data_transfer = create_data_transfer({
     [SMART_DRAG_DATA_TYPE]: '{not-json',
     'text/plain': 'Projects/Alpha.md',
   });
 
-  t.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
+  assert.deepEqual(resolve_dropped_context_item_keys(env, data_transfer), []);
 });

@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   normalize_folder_prefix,
   get_selected_folder_paths,
@@ -13,14 +14,14 @@ const create_sources = (keys) => ({
   },
 });
 
-test('normalize_folder_prefix enforces trailing slashes and trims input', (t) => {
-  t.is(normalize_folder_prefix('folder'), 'folder/');
-  t.is(normalize_folder_prefix('folder/'), 'folder/');
-  t.is(normalize_folder_prefix('  nested/folder  '), 'nested/folder/');
-  t.is(normalize_folder_prefix(null), '');
+test('normalize_folder_prefix enforces trailing slashes and trims input', () => {
+  assert.equal(normalize_folder_prefix('folder'), 'folder/');
+  assert.equal(normalize_folder_prefix('folder/'), 'folder/');
+  assert.equal(normalize_folder_prefix('  nested/folder  '), 'nested/folder/');
+  assert.equal(normalize_folder_prefix(null), '');
 });
 
-test('get_selected_folder_paths collects unique folder entries', (t) => {
+test('get_selected_folder_paths collects unique folder entries', () => {
   const paths = get_selected_folder_paths([
     { path: 'folder', children: [] },
     { path: 'folder', children: [] },
@@ -29,10 +30,10 @@ test('get_selected_folder_paths collects unique folder entries', (t) => {
     { path: null, children: [] },
   ]);
 
-  t.deepEqual(paths, ['folder', 'nested/space']);
+  assert.deepEqual(paths, ['folder', 'nested/space']);
 });
 
-test('expand_folders_to_item_keys matches only normalized folder prefixes', (t) => {
+test('expand_folders_to_item_keys matches only normalized folder prefixes', () => {
   const sources = create_sources([
     'folder/note-a.md',
     'folder/nested/note-b.md',
@@ -43,11 +44,11 @@ test('expand_folders_to_item_keys matches only normalized folder prefixes', (t) 
 
   const keys = expand_folders_to_item_keys(['folder', 'folder-archive'], sources);
 
-  t.deepEqual(keys, ['folder/note-a.md', 'folder/nested/note-b.md', 'folder-archive/note-c.md']);
+  assert.deepEqual(keys, ['folder/note-a.md', 'folder/nested/note-b.md', 'folder-archive/note-c.md']);
 });
 
-test('expand_folders_to_item_keys handles invalid inputs gracefully', (t) => {
-  t.deepEqual(expand_folders_to_item_keys(null, null), []);
-  t.deepEqual(expand_folders_to_item_keys([], {}), []);
-  t.deepEqual(expand_folders_to_item_keys(['folder'], { filter: () => null }), []);
+test('expand_folders_to_item_keys handles invalid inputs gracefully', () => {
+  assert.deepEqual(expand_folders_to_item_keys(null, null), []);
+  assert.deepEqual(expand_folders_to_item_keys([], {}), []);
+  assert.deepEqual(expand_folders_to_item_keys(['folder'], { filter: () => null }), []);
 });

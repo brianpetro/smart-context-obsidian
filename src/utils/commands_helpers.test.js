@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { SmartContext } from 'smart-contexts/smart_context.js';
 import { copy_to_clipboard } from 'obsidian-smart-env/src/actions/context/copy_to_clipboard.js';
 import { CopyContextModal } from '../modals/copy_context_modal.js';
@@ -127,7 +128,7 @@ function build_plugin() {
   };
 }
 
-test('build_current_copy_context preserves direct codeblock exclusions even without codeblock items', async (t) => {
+test('build_current_copy_context preserves direct codeblock exclusions even without codeblock items', async () => {
   const { env, plugin } = build_plugin();
   const base_ctx = new TestSmartContext(env, {
     key: 'Note.md',
@@ -154,15 +155,15 @@ test('build_current_copy_context preserves direct codeblock exclusions even with
     ].join('\n'),
   });
 
-  t.truthy(copy_ctx);
-  t.not(copy_ctx, base_ctx);
-  t.deepEqual(copy_ctx.data.exclusions, {
+  assert.ok(copy_ctx);
+  assert.notEqual(copy_ctx, base_ctx);
+  assert.deepEqual(copy_ctx.data.exclusions, {
     'alpha.md': {
       key: 'alpha.md',
       exclude: true,
     },
   });
-  t.deepEqual(copy_ctx.data.context_items, {
+  assert.deepEqual(copy_ctx.data.context_items, {
     'Note.md': {
       key: 'Note.md',
       d: 0,
@@ -180,7 +181,7 @@ test('build_current_copy_context preserves direct codeblock exclusions even with
   });
 });
 
-test('build_current_copy_context keeps direct exclusions when codeblock also adds named contexts', async (t) => {
+test('build_current_copy_context keeps direct exclusions when codeblock also adds named contexts', async () => {
   const { env, plugin } = build_plugin();
   const base_ctx = new TestSmartContext(env, {
     key: 'Note.md',
@@ -214,9 +215,9 @@ test('build_current_copy_context keeps direct exclusions when codeblock also add
     ].join('\n'),
   });
 
-  t.truthy(copy_ctx);
-  t.not(copy_ctx, base_ctx);
-  t.deepEqual(copy_ctx.data.exclusions, {
+  assert.ok(copy_ctx);
+  assert.notEqual(copy_ctx, base_ctx);
+  assert.deepEqual(copy_ctx.data.exclusions, {
     'base-ignore.md': {
       key: 'base-ignore.md',
       exclude: true,
@@ -226,7 +227,7 @@ test('build_current_copy_context keeps direct exclusions when codeblock also add
       exclude: true,
     },
   });
-  t.deepEqual(copy_ctx.data.context_items.Shared, {
+  assert.deepEqual(copy_ctx.data.context_items.Shared, {
     key: 'Shared',
     named_context: true,
     d: 0,
@@ -238,7 +239,7 @@ test('build_current_copy_context keeps direct exclusions when codeblock also add
   });
 });
 
-test('build_current_copy_context forces explicit codeblock items to depth 0 when base context linked them deeper', async (t) => {
+test('build_current_copy_context forces explicit codeblock items to depth 0 when base context linked them deeper', async () => {
   const { env, plugin } = build_plugin();
   const base_ctx = new TestSmartContext(env, {
     key: '+Outcome/🌐 page/Loop - page.md',
@@ -292,20 +293,20 @@ test('build_current_copy_context forces explicit codeblock items to depth 0 when
     ].join('\n'),
   });
 
-  t.truthy(copy_ctx);
+  assert.ok(copy_ctx);
   const chat_item = copy_ctx.data.context_items['+Outcome/🧩 messaging/Chat - messaging.md'];
   const connections_item = copy_ctx.data.context_items['+Outcome/🧩 messaging/Connections - messaging.md'];
 
-  t.is(chat_item.d, 0);
-  t.false(chat_item.inlink);
-  t.true(chat_item.from_codeblock);
-  t.is(chat_item.base_d, 1);
+  assert.equal(chat_item.d, 0);
+  assert.equal(chat_item.inlink, false);
+  assert.equal(chat_item.from_codeblock, true);
+  assert.equal(chat_item.base_d, 1);
 
-  t.is(connections_item.d, 0);
-  t.false(connections_item.inlink);
-  t.true(connections_item.from_codeblock);
-  t.is(connections_item.base_d, 2);
-  t.true(connections_item.base_inlink);
+  assert.equal(connections_item.d, 0);
+  assert.equal(connections_item.inlink, false);
+  assert.equal(connections_item.from_codeblock, true);
+  assert.equal(connections_item.base_d, 2);
+  assert.equal(connections_item.base_inlink, true);
 
   const depth_0_filter = build_copy_current_filter({ max_depth: 0 });
   const copied_keys = copy_ctx.context_items
@@ -314,7 +315,7 @@ test('build_current_copy_context forces explicit codeblock items to depth 0 when
     .sort()
   ;
 
-  t.deepEqual(copied_keys, [
+  assert.deepEqual(copied_keys, [
     '+Outcome/🌐 page/Loop - page.md',
     '+Outcome/🧩 messaging/Chat - messaging.md',
     '+Outcome/🧩 messaging/Connections - messaging.md',
@@ -328,7 +329,7 @@ test('build_current_copy_context forces explicit codeblock items to depth 0 when
   ].sort());
 });
 
-test.serial('current-note tree copies update both source-context usage fields only after success', async (t) => {
+test('current-note tree copies update both source-context usage fields only after success', async (t) => {
   let reject_copy = false;
   let writes = 0;
   const globals = {
@@ -342,7 +343,7 @@ test.serial('current-note tree copies update both source-context usage fields on
   const originals = Object.fromEntries(Object.keys(globals).map((key) => [
     key, Object.getOwnPropertyDescriptor(globalThis, key),
   ]));
-  t.teardown(() => {
+  t.after(() => {
     for (const [key, descriptor] of Object.entries(originals)) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else delete globalThis[key];
@@ -370,49 +371,49 @@ test.serial('current-note tree copies update both source-context usage fields on
   };
 
   const before_copy = Date.now();
-  t.true(await copy_current_as_link_tree(plugin, params));
-  t.is(writes, 1);
-  t.is(save_calls, 1);
-  t.true(base_ctx.data.last_used_at >= before_copy);
-  t.is(base_ctx.data.usage_ct, 8);
+  assert.equal(await copy_current_as_link_tree(plugin, params), true);
+  assert.equal(writes, 1);
+  assert.equal(save_calls, 1);
+  assert.equal(base_ctx.data.last_used_at >= before_copy, true);
+  assert.equal(base_ctx.data.usage_ct, 8);
 
   const used_at = base_ctx.data.last_used_at;
   reject_copy = true;
-  t.false(await copy_current_as_link_tree(plugin, params));
-  t.is(base_ctx.data.last_used_at, used_at);
-  t.is(base_ctx.data.usage_ct, 8);
-  t.is(save_calls, 1);
+  assert.equal(await copy_current_as_link_tree(plugin, params), false);
+  assert.equal(base_ctx.data.last_used_at, used_at);
+  assert.equal(base_ctx.data.usage_ct, 8);
+  assert.equal(save_calls, 1);
 
   base_ctx.data.context_items = {};
-  t.is(await copy_current_as_link_tree(plugin, params), null);
-  t.is(base_ctx.data.last_used_at, used_at);
-  t.is(save_calls, 1);
+  assert.equal(await copy_current_as_link_tree(plugin, params), null);
+  assert.equal(base_ctx.data.last_used_at, used_at);
+  assert.equal(save_calls, 1);
 
   base_ctx.data.context_items = { 'Note.md': { key: 'Note.md', d: 0 } };
   params.markdown = '```ctx\nExtra.md\n```';
   reject_copy = false;
-  t.true(await copy_current_as_link_tree(plugin, params));
-  t.is(base_ctx.data.usage_ct, 9);
-  t.is(save_calls, 2);
+  assert.equal(await copy_current_as_link_tree(plugin, params), true);
+  assert.equal(base_ctx.data.usage_ct, 9);
+  assert.equal(save_calls, 2);
 
   const temp_ctx = await build_current_copy_context(plugin, params);
-  t.not(temp_ctx, base_ctx);
-  t.is(env.smart_contexts.get(base_ctx.key), base_ctx);
-  t.is(env.smart_contexts.get(temp_ctx.key), null);
+  assert.notEqual(temp_ctx, base_ctx);
+  assert.equal(env.smart_contexts.get(base_ctx.key), base_ctx);
+  assert.equal(env.smart_contexts.get(temp_ctx.key), null);
   const modal = { ctx: temp_ctx, env, params: {} };
   await CopyContextModal.prototype.onChooseSuggestion.call(modal, { without_codeblock: true, d: 0 });
-  t.is(base_ctx.data.usage_ct, 10);
-  t.is(save_calls, 3);
-  t.is(temp_ctx.data.usage_ct, undefined);
-  t.is(temp_ctx.data.last_used_at, undefined);
-  t.is(env.copied_context.data.usage_ct, undefined);
-  t.is(env.copied_context.data.last_used_at, undefined);
-  t.is(env.smart_contexts.get(env.copied_context.key), null);
+  assert.equal(base_ctx.data.usage_ct, 10);
+  assert.equal(save_calls, 3);
+  assert.equal(temp_ctx.data.usage_ct, undefined);
+  assert.equal(temp_ctx.data.last_used_at, undefined);
+  assert.equal(env.copied_context.data.usage_ct, undefined);
+  assert.equal(env.copied_context.data.last_used_at, undefined);
+  assert.equal(env.smart_contexts.get(env.copied_context.key), null);
 
   const final_used_at = base_ctx.data.last_used_at;
   reject_copy = true;
   await CopyContextModal.prototype.onChooseSuggestion.call(modal, { without_codeblock: true, d: 0 });
-  t.is(base_ctx.data.usage_ct, 10);
-  t.is(base_ctx.data.last_used_at, final_used_at);
-  t.is(save_calls, 3);
+  assert.equal(base_ctx.data.usage_ct, 10);
+  assert.equal(base_ctx.data.last_used_at, final_used_at);
+  assert.equal(save_calls, 3);
 });

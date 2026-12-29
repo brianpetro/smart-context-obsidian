@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { context_convert_to_named } from './convert_to_named.js';
 
 function create_context() {
@@ -40,7 +41,7 @@ function create_context() {
   return { ctx, opened };
 }
 
-test('convert to named opens the configured Builder', (t) => {
+test('convert to named opens the configured Builder', () => {
   const { ctx, opened } = create_context();
 
   const named_ctx = context_convert_to_named.call(ctx, {
@@ -48,12 +49,12 @@ test('convert to named opens the configured Builder', (t) => {
     event_source: 'test.convert',
   });
 
-  t.is(opened.length, 1);
-  t.is(opened[0].ctx, named_ctx);
-  t.deepEqual(opened[0].params, {
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].ctx, named_ctx);
+  assert.deepEqual(opened[0].params, {
     event_source: 'test.convert',
   });
-  t.deepEqual(ctx.data.context_items, {
+  assert.deepEqual(ctx.data.context_items, {
     Shared: {
       key: 'Shared',
       kind: 'named_context',

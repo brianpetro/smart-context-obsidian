@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +36,7 @@ function build_action_config(root_version, action, menus, version) {
   };
 }
 
-test('Context override owns result normalization and delegates Context lifecycle', (t) => {
+test('Context override owns result normalization and delegates Context lifecycle', () => {
   const open_new_calls = [];
   const emitted_events = [];
   const visible_result = {
@@ -61,10 +62,10 @@ test('Context override owns result normalization and delegates Context lifecycle
       },
     },
     new_context() {
-      t.fail('The integration action must use smart_contexts_open_new.');
+      assert.fail('The integration action must use smart_contexts_open_new.');
     },
     open_builder() {
-      t.fail('The integration action must not open the Builder directly.');
+      assert.fail('The integration action must not open the Builder directly.');
     },
   };
   const scope = {
@@ -105,8 +106,8 @@ test('Context override owns result normalization and delegates Context lifecycle
     event_source: 'connections_codeblock.send_to_smart_context',
   });
 
-  t.true(result);
-  t.deepEqual(open_new_calls, [{
+  assert.equal(result, true);
+  assert.deepEqual(open_new_calls, [{
     add_items: [
       {
         key: 'Notes/Source.md',
@@ -119,12 +120,12 @@ test('Context override owns result normalization and delegates Context lifecycle
     ],
     event_source: 'connections_codeblock.send_to_smart_context',
   }]);
-  t.deepEqual(emitted_events, [{
+  assert.deepEqual(emitted_events, [{
     event_key: 'connections:sent_to_context',
   }]);
 });
 
-test('Context override handles empty input without creating or opening a Context', (t) => {
+test('Context override handles empty input without creating or opening a Context', () => {
   const emitted_events = [];
   const scope = {
     env: {
@@ -136,7 +137,7 @@ test('Context override handles empty input without creating or opening a Context
       smart_contexts: {
         actions: {
           smart_contexts_open_new() {
-            t.fail('Empty input must not invoke Context lifecycle.');
+            assert.fail('Empty input must not invoke Context lifecycle.');
           },
         },
       },
@@ -151,7 +152,7 @@ test('Context override handles empty input without creating or opening a Context
       score: 0.5,
     }],
     emit_event() {
-      t.fail('Empty input must not emit success.');
+      assert.fail('Empty input must not emit success.');
     },
   };
 
@@ -160,14 +161,14 @@ test('Context override handles empty input without creating or opening a Context
     event_source: 'test.empty_connections_context',
   });
 
-  t.false(result);
-  t.true(context_menus[menu_key].disabled.call({
+  assert.equal(result, false);
+  assert.equal(context_menus[menu_key].disabled.call({
     scope,
     params: {
       visible_results: [],
     },
-  }));
-  t.deepEqual(emitted_events, [{
+  }), true);
+  assert.deepEqual(emitted_events, [{
     event_key: 'connections:send_to_context_empty',
     event: {
       level: 'warning',
@@ -177,7 +178,7 @@ test('Context override handles empty input without creating or opening a Context
   }]);
 });
 
-test('Context action version wins placeholder and legacy convergence in either load order', (t) => {
+test('Context action version wins placeholder and legacy convergence in either load order', () => {
   const legacy_connections_action = () => 'legacy';
   const legacy_menus = {
     [menu_key]: {
@@ -217,18 +218,18 @@ test('Context action version wins placeholder and legacy convergence in either l
       const action_entry =
         merged.actions.connections_list_send_to_context
       ;
-      t.is(action_entry.action, context_action);
-      t.is(action_entry.version, '3.0.0');
-      t.is(
+      assert.equal(action_entry.action, context_action);
+      assert.equal(action_entry.version, '3.0.0');
+      assert.equal(
         action_entry.menus[menu_key].disabled,
         context_menus[menu_key].disabled,
       );
-      t.is(action_entry.menus[menu_key].title, 'Send to Smart Context');
+      assert.equal(action_entry.menus[menu_key].title, context_menus[menu_key].title);
     });
   });
 });
 
-test('generated configs preserve explicit placeholder and override versions', (t) => {
+test('generated configs preserve explicit placeholder and override versions', () => {
   const external_dir = path.resolve(dir_name, '../../../..');
   const connections_config = fs.readFileSync(
     path.join(
@@ -248,34 +249,34 @@ test('generated configs preserve explicit placeholder and override versions', (t
     'version: connections_list_send_to_context_action_version'
   ;
 
-  t.true(connections_config.includes(
+  assert.equal(connections_config.includes(
     'version as connections_list_send_to_context_action_version',
-  ));
-  t.true(connections_config.includes(version_entry));
-  t.true(context_config.includes(
+  ), true);
+  assert.equal(connections_config.includes(version_entry), true);
+  assert.equal(context_config.includes(
     "from './src/actions/connections-list/send_to_context.js';",
-  ));
-  t.true(context_config.includes(
+  ), true);
+  assert.equal(context_config.includes(
     'version as connections_list_send_to_context_action_version',
-  ));
-  t.true(context_config.includes(version_entry));
+  ), true);
+  assert.equal(context_config.includes(version_entry), true);
 });
 
 
-test('Context handoff requires an explicit visible operand and stays synchronous', t => {
+test('Context handoff requires an explicit visible operand and stays synchronous', () => {
   const calls = [];
   const scope = {
     item: { key: 'Target.md' },
     results: [{ item: { key: 'Hidden.md' }, score: 0.99 }],
-    get_visible_results() { t.fail('Actions do not reconstruct presentation.'); },
+    get_visible_results() { assert.fail('Actions do not reconstruct presentation.'); },
     env: {
       events: { emit() {} },
       smart_contexts: { actions: { smart_contexts_open_new(params) { calls.push(params); return {}; } } },
     },
     emit_event() {},
   };
-  t.false(context_action.call(scope, { event_source: 'test.standalone' }));
-  t.deepEqual(calls, []);
-  t.true(context_action.call(scope, { visible_results: [{ item: { key: 'Pinned.md' }, score: 0.2 }] }));
-  t.deepEqual(calls[0].add_items.map(item => item.key), ['Target.md', 'Pinned.md']);
+  assert.equal(context_action.call(scope, { event_source: 'test.standalone' }), false);
+  assert.deepEqual(calls, []);
+  assert.equal(context_action.call(scope, { visible_results: [{ item: { key: 'Pinned.md' }, score: 0.2 }] }), true);
+  assert.deepEqual(calls[0].add_items.map(item => item.key), ['Target.md', 'Pinned.md']);
 });

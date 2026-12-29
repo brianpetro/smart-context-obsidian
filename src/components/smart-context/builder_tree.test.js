@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { ContextItem } from 'smart-contexts/context_item.js';
 import { normalize_context_item_data } from 'smart-contexts/context_items.js';
 import { ImageContextItemAdapter } from 'smart-contexts/adapters/context-items/image.js';
@@ -19,15 +20,15 @@ import {
   reveal_missing_tree_items,
 } from './builder_tree.js';
 
-test('Builder tree size labels show contribution and readable bytes', (t) => {
-  t.is(format_size_label(6758, 25600), '26% (6.6 KB)');
-  t.is(format_size_label(1843, 25600), '7.2% (1.8 KB)');
-  t.is(format_size_label(0, 25600), '');
-  t.is(format_size_label(1, 2000), '<0.1% (1 B)');
+test('Builder tree size labels show contribution and readable bytes', () => {
+  assert.equal(format_size_label(6758, 25600), '26% (6.6 KB)');
+  assert.equal(format_size_label(1843, 25600), '7.2% (1.8 KB)');
+  assert.equal(format_size_label(0, 25600), '');
+  assert.equal(format_size_label(1, 2000), '<0.1% (1 B)');
 });
 
-test('Builder tree calculates text and media contribution totals independently', (t) => {
-  t.deepEqual(get_context_size_totals([
+test('Builder tree calculates text and media contribution totals independently', () => {
+  assert.deepEqual(get_context_size_totals([
     { size: 100, is_media: false },
     { size: 900, is_media: true },
     { size: 50, is_media: false },
@@ -37,7 +38,7 @@ test('Builder tree calculates text and media contribution totals independently',
   });
 });
 
-test('Builder tree expands small contexts and collapses large contexts by default', (t) => {
+test('Builder tree expands small contexts and collapses large contexts by default', () => {
   const tree = {
     children: {
       Folder: {
@@ -60,17 +61,17 @@ test('Builder tree expands small contexts and collapses large contexts by defaul
     },
   };
 
-  t.deepEqual(
+  assert.deepEqual(
     Array.from(get_default_expanded_paths(tree, 1)),
     ['Folder', 'Folder/Nested'],
   );
-  t.deepEqual(
+  assert.deepEqual(
     Array.from(get_default_expanded_paths(tree, 51)),
     [],
   );
 });
 
-test('Builder tree expands newly introduced branches without reopening collapsed existing branches', (t) => {
+test('Builder tree expands newly introduced branches without reopening collapsed existing branches', () => {
   const expanded_paths = get_next_expanded_paths(
     new Set(['Existing/Open', 'Removed']),
     new Set(['Existing/Open', 'Existing/Closed', 'Removed']),
@@ -78,13 +79,13 @@ test('Builder tree expands newly introduced branches without reopening collapsed
     true,
   );
 
-  t.deepEqual(
+  assert.deepEqual(
     Array.from(expanded_paths),
     ['Existing/Open', 'Added', 'Added/Nested'],
   );
 });
 
-test('Builder tree leaves newly introduced branches collapsed for large contexts', (t) => {
+test('Builder tree leaves newly introduced branches collapsed for large contexts', () => {
   const expanded_paths = get_next_expanded_paths(
     new Set(['Existing/Open']),
     new Set(['Existing/Open']),
@@ -92,10 +93,10 @@ test('Builder tree leaves newly introduced branches collapsed for large contexts
     false,
   );
 
-  t.deepEqual(Array.from(expanded_paths), ['Existing/Open']);
+  assert.deepEqual(Array.from(expanded_paths), ['Existing/Open']);
 });
 
-test('Builder tree reveals every branch and lazy batch containing missing items', (t) => {
+test('Builder tree reveals every branch and lazy batch containing missing items', () => {
   const files = Object.fromEntries(
     Array.from({ length: 125 }, (_, index) => {
       const name = `${String(index).padStart(3, '0')}.md`;
@@ -149,14 +150,14 @@ test('Builder tree reveals every branch and lazy batch containing missing items'
     visible_child_limits,
   );
 
-  t.true(found_missing);
-  t.true(expanded_paths.has('reference'));
-  t.true(expanded_paths.has('reference/GTD'));
-  t.true(expanded_paths.has('reference/PKM'));
-  t.is(visible_child_limits.get('reference/GTD'), 200);
+  assert.equal(found_missing, true);
+  assert.equal(expanded_paths.has('reference'), true);
+  assert.equal(expanded_paths.has('reference/GTD'), true);
+  assert.equal(expanded_paths.has('reference/PKM'), true);
+  assert.equal(visible_child_limits.get('reference/GTD'), 200);
 });
 
-test('Builder tree missing reveal leaves expansion unchanged without missing items', (t) => {
+test('Builder tree missing reveal leaves expansion unchanged without missing items', () => {
   const tree = {
     children: {
       Folder: {
@@ -178,36 +179,36 @@ test('Builder tree missing reveal leaves expansion unchanged without missing ite
   const expanded_paths = new Set();
   const visible_child_limits = new Map();
 
-  t.false(reveal_missing_tree_items(
+  assert.equal(reveal_missing_tree_items(
     tree,
     new Map(),
     expanded_paths,
     visible_child_limits,
-  ));
-  t.is(expanded_paths.size, 0);
-  t.is(visible_child_limits.size, 0);
+  ), false);
+  assert.equal(expanded_paths.size, 0);
+  assert.equal(visible_child_limits.size, 0);
 });
 
-test('Builder tree labels use local block identity within the source branch', (t) => {
-  t.is(
+test('Builder tree labels use local block identity within the source branch', () => {
+  assert.equal(
     get_context_item_label({ key: 'reference/GTD/1_next_actions.md' }),
     '1_next_actions.md',
   );
-  t.is(
+  assert.equal(
     get_context_item_label(
       { key: 'Notes/Plan.md#Decisions' },
       { name: 'Decisions', kind: 'block' },
     ),
     'Decisions',
   );
-  t.is(
+  assert.equal(
     get_context_item_label(
       { key: 'Notes/Plan.md#' },
       { name: '#', kind: 'block' },
     ),
     'Root block',
   );
-  t.is(
+  assert.equal(
     get_context_item_label(
       {
         key: 'Notes/Plan.md#Decisions#{1}',
@@ -219,16 +220,16 @@ test('Builder tree labels use local block identity within the source branch', (t
   );
 });
 
-test('Builder tree uses heading icons for block branches and leaves', (t) => {
-  t.is(
+test('Builder tree uses heading icons for block branches and leaves', () => {
+  assert.equal(
     get_context_item_icon(null, { kind: 'folder', is_file: false }),
     'folder',
   );
-  t.is(
+  assert.equal(
     get_context_item_icon(null, { kind: 'block', is_file: false }),
     'heading',
   );
-  t.is(
+  assert.equal(
     get_context_item_icon(
       { data: { kind: 'block' }, icon_type: 'file-text' },
       { kind: 'block', is_file: true },
@@ -322,7 +323,7 @@ function create_tree_scope(params = {}) {
   };
 }
 
-test('Builder tree cancels a queued render when its DOM lifecycle ends', async (t) => {
+test('Builder tree cancels a queued render when its DOM lifecycle ends', async () => {
   const scope = create_tree_scope();
   let resolved_count = 0;
 
@@ -333,15 +334,15 @@ test('Builder tree cancels a queued render when its DOM lifecycle ends', async (
     },
   });
 
-  t.is(resolved_count, 1);
+  assert.equal(resolved_count, 1);
   scope.events.emit('context:updated', { item_key: 'Current' });
   scope.get_disposers().forEach((dispose) => dispose());
   await new Promise((resolve) => setTimeout(resolve, 25));
 
-  t.is(resolved_count, 1);
+  assert.equal(resolved_count, 1);
 });
 
-test('Builder tree refreshes for included named-context updates and unsubscribes on disposal', async (t) => {
+test('Builder tree refreshes for included named-context updates and unsubscribes on disposal', async () => {
   const named_ctx = {
     key: 'Shared-key',
     data: {
@@ -368,14 +369,14 @@ test('Builder tree refreshes for included named-context updates and unsubscribes
   });
 
   scope.events.emit('context:updated', { item_key: 'Shared-key' });
-  t.true(await wait_for(() => resolved_count === 2));
+  assert.equal(await wait_for(() => resolved_count === 2), true);
 
   scope.get_disposers().forEach((dispose) => dispose());
   scope.events.emit('context:updated', { item_key: 'Shared-key' });
-  t.true(await wait_for(() => resolved_count === 2));
+  assert.equal(await wait_for(() => resolved_count === 2), true);
 });
 
-test('Builder tree refreshes missing named-context selections on context lifecycle events', async (t) => {
+test('Builder tree refreshes missing named-context selections on context lifecycle events', async () => {
   const scope = create_tree_scope({
     context_items_data: {
       Shared: {
@@ -394,13 +395,13 @@ test('Builder tree refreshes missing named-context selections on context lifecyc
   });
 
   scope.events.emit('context:named', { item_key: 'New-context' });
-  t.true(await wait_for(() => resolved_count === 2));
+  assert.equal(await wait_for(() => resolved_count === 2), true);
 
   scope.get_disposers().forEach((dispose) => dispose());
 });
 
 
-test('Core blocks direct and structural removal of named-context children', (t) => {
+test('Core blocks direct and structural removal of named-context children', () => {
   const ctx = { env: { is_pro: false } };
   const child = {
     key: 'folder/note.md',
@@ -422,14 +423,14 @@ test('Core blocks direct and structural removal of named-context children', (t) 
     ],
   ]);
 
-  t.deepEqual(
+  assert.deepEqual(
     resolve_tree_item_remove_state(ctx, child, context_item_by_key),
     {
       disabled: true,
       named_context: 'Shared',
     },
   );
-  t.deepEqual(
+  assert.deepEqual(
     resolve_tree_item_remove_state(ctx, folder, context_item_by_key),
     {
       disabled: true,
@@ -438,7 +439,7 @@ test('Core blocks direct and structural removal of named-context children', (t) 
   );
 });
 
-test('Pro can remove named-context children as exclusions', (t) => {
+test('Pro can remove named-context children as exclusions', () => {
   const ctx = { env: { is_pro: true } };
   const tree_item = {
     key: 'folder/note.md',
@@ -454,7 +455,7 @@ test('Pro can remove named-context children as exclusions', (t) => {
     ],
   ]);
 
-  t.deepEqual(
+  assert.deepEqual(
     resolve_tree_item_remove_state(ctx, tree_item, context_item_by_key),
     {
       disabled: false,
@@ -463,7 +464,7 @@ test('Pro can remove named-context children as exclusions', (t) => {
   );
 });
 
-test('named-context watch discovery includes nested contexts and stops cycles', (t) => {
+test('named-context watch discovery includes nested contexts and stops cycles', () => {
   const contexts = new Map();
   const env = {
     smart_contexts: {
@@ -504,18 +505,18 @@ test('named-context watch discovery includes nested contexts and stops cycles', 
     },
   };
 
-  t.deepEqual(
+  assert.deepEqual(
     Array.from(get_named_contexts_to_watch(ctx).keys()),
     ['Shared-key', 'Nested-key'],
   );
 });
 
-test('Builder tree does not attach DOM or event listeners when initial hydration fails', async (t) => {
+test('Builder tree does not attach DOM or event listeners when initial hydration fails', async () => {
   let dom_listener_count = 0;
   let disposer_attached = false;
   const ctx = {
     data: { context_items: {} },
-    env: { events: { on() { t.fail('global events should not attach'); } } },
+    env: { events: { on() { assert.fail('global events should not attach'); } } },
     get context_items() {
       throw new Error('hydrate failed');
     },
@@ -532,12 +533,12 @@ test('Builder tree does not attach DOM or event listeners when initial hydration
   };
   const { post_process } = await import('./builder_tree.js');
 
-  t.throws(
+  assert.throws(
     () => post_process.call(view, ctx, container),
     { message: 'hydrate failed' },
   );
-  t.is(dom_listener_count, 0);
-  t.false(disposer_attached);
+  assert.equal(dom_listener_count, 0);
+  assert.equal(disposer_attached, false);
 });
 
 // Exercise the delegated DOM controls and real render scheduler without a DOM dependency.
@@ -610,7 +611,7 @@ function create_removal_fixture(t, options = {}) {
     callbacks.forEach((callback) => callback());
     await settle();
   };
-  t.teardown(async () => {
+  t.after(async () => {
     trees.forEach((tree) => tree.dispose());
     await settle();
     frames.clear();
@@ -684,8 +685,8 @@ function create_removal_fixture(t, options = {}) {
           menu.items.push({});
         };
         const event = dispatch('contextmenu', this.row(path));
-        t.true(event.prevented);
-        t.true(event.stopped);
+        assert.equal(event.prevented, true);
+        assert.equal(event.stopped, true);
         return result;
       },
       click(selector) { return dispatch('click', container.querySelector(selector)); },
@@ -707,40 +708,40 @@ function create_pending_mutation() {
   return { promise, resolve, reject };
 }
 
-test.serial('Builder batches adjacent inline removals and hides them without rehydrating', async (t) => {
+test('Builder batches adjacent inline removals and hides them without rehydrating', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {}, 'c.md': {} } });
   const tree = fixture.mount();
   const event = tree.remove('a.md');
   tree.remove('b.md');
-  t.true(event.prevented);
-  t.true(event.stopped);
-  t.deepEqual(tree.rows(), ['c.md']);
-  t.deepEqual(tree.snapshots.at(-1), ['c.md']);
-  t.is(fixture.scope.hydration_count, 1);
-  t.is(fixture.calls.length, 0);
-  t.is(fixture.frames.size, 1);
+  assert.equal(event.prevented, true);
+  assert.equal(event.stopped, true);
+  assert.deepEqual(tree.rows(), ['c.md']);
+  assert.deepEqual(tree.snapshots.at(-1), ['c.md']);
+  assert.equal(fixture.scope.hydration_count, 1);
+  assert.equal(fixture.calls.length, 0);
+  assert.equal(fixture.frames.size, 1);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), ['c.md']);
-  t.is(fixture.scope.save_count, 1);
-  t.deepEqual(tree.rows(), ['c.md']);
-  t.is(fixture.frames.size, 0);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), ['c.md']);
+  assert.equal(fixture.scope.save_count, 1);
+  assert.deepEqual(tree.rows(), ['c.md']);
+  assert.equal(fixture.frames.size, 0);
 });
 
-test.serial('Builder menu and inline removal share batching and folder metadata', async (t) => {
+test('Builder menu and inline removal share batching and folder metadata', async (t) => {
   const fixture = create_removal_fixture(t, { is_pro: true, items: { Docs: { folder: true }, 'keep.md': {}, 'a.md': {} } });
   const tree = fixture.mount();
   const menu = tree.menu('Docs');
-  t.true(await context_item_remove.call(menu.context_item, menu));
+  assert.equal(await context_item_remove.call(menu.context_item, menu), true);
   tree.remove('a.md');
-  t.deepEqual(tree.rows(), ['keep.md']);
-  t.is(fixture.calls.length, 0);
+  assert.deepEqual(tree.rows(), ['keep.md']);
+  assert.equal(fixture.calls.length, 0);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }, { path: 'a.md', folder: false }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }, { path: 'a.md', folder: false }]]);
 });
 
 for (const folder_first of [false, true]) {
-  test.serial(`Builder merges duplicate normalized targets with folder_first=${folder_first}`, async (t) => {
+  test(`Builder merges duplicate normalized targets with folder_first=${folder_first}`, async (t) => {
     const fixture = create_removal_fixture(t, { is_pro: true, items: { Docs: { folder: true } } });
     const tree = fixture.mount();
     const button = tree.row('Docs').querySelector('.sc-context-builder-tree-remove');
@@ -752,37 +753,37 @@ for (const folder_first of [false, true]) {
     menu.on_remove();
     menu.on_remove();
     await fixture.frame();
-    t.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }]]);
+    assert.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }]]);
   });
 }
 
 for (const parent_first of [false, true]) {
-  test.serial(`Builder compresses parent and child requests with parent_first=${parent_first}`, async (t) => {
+  test(`Builder compresses parent and child requests with parent_first=${parent_first}`, async (t) => {
     const fixture = create_removal_fixture(t, { items: { 'Docs/a.md': {}, 'Docs/b.md': {}, 'Docsmith/c.md': {} } });
     const tree = fixture.mount();
     const child_menu = tree.menu('Docs/a.md');
     if (parent_first) tree.remove('Docs');
     child_menu.on_remove();
     if (!parent_first) tree.remove('Docs');
-    t.deepEqual(tree.rows(), ['Docsmith', 'Docsmith/c.md']);
+    assert.deepEqual(tree.rows(), ['Docsmith', 'Docsmith/c.md']);
     await fixture.frame();
-    t.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }]]);
+    assert.deepEqual(fixture.calls, [[{ path: 'Docs', folder: true }]]);
   });
 }
 
-test.serial('Builder pending source removal hides blocks but not similar or external identities', async (t) => {
+test('Builder pending source removal hides blocks but not similar or external identities', async (t) => {
   const fixture = create_removal_fixture(t, { items: {
     'a.md': {}, 'a.md#Heading': {}, 'a.md#Heading#{1}': {}, 'a.md2': {}, 'external:other/a.md': {},
   } });
   const tree = fixture.mount();
   tree.remove('a.md');
-  t.deepEqual(tree.snapshots.at(-1), ['a.md2', 'external:other/a.md']);
+  assert.deepEqual(tree.snapshots.at(-1), ['a.md2', 'external:other/a.md']);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }]]);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md2', 'external:other/a.md']);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }]]);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md2', 'external:other/a.md']);
 });
 
-test.serial('Builder keeps in-flight removals hidden through updates and serializes later batches', async (t) => {
+test('Builder keeps in-flight removals hidden through updates and serializes later batches', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {}, 'c.md': {} } });
   fixture.scope.remove = () => pending.promise;
@@ -793,21 +794,21 @@ test.serial('Builder keeps in-flight removals hidden through updates and seriali
   menu.on_remove();
   fixture.events.emit('context:updated', { item_key: 'Current' });
   await fixture.frame();
-  t.deepEqual(tree.rows(), ['b.md', 'c.md']);
+  assert.deepEqual(tree.rows(), ['b.md', 'c.md']);
   tree.remove('b.md');
   await fixture.frame();
-  t.is(fixture.calls.length, 1);
-  t.deepEqual(tree.rows(), ['c.md']);
+  assert.equal(fixture.calls.length, 1);
+  assert.deepEqual(tree.rows(), ['c.md']);
   fixture.scope.remove = fixture.apply;
   pending.resolve(fixture.apply(fixture.calls[0]));
   await fixture.settle();
-  t.deepEqual(tree.rows(), ['c.md']);
+  assert.deepEqual(tree.rows(), ['c.md']);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }], [{ path: 'b.md', folder: false }]]);
-  t.deepEqual(tree.rows(), ['c.md']);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }], [{ path: 'b.md', folder: false }]]);
+  assert.deepEqual(tree.rows(), ['c.md']);
 });
 
-test.serial('Builder retains a stronger folder request arriving during an in-flight removal', async (t) => {
+test('Builder retains a stronger folder request arriving during an in-flight removal', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { is_pro: true, items: { Docs: { folder: true } }, remove: () => pending.promise });
   const tree = fixture.mount();
@@ -819,29 +820,29 @@ test.serial('Builder retains a stronger folder request arriving during an in-fli
   button.dataset.folder = 'true';
   menu.on_remove();
   await fixture.frame();
-  t.is(fixture.calls.length, 1);
+  assert.equal(fixture.calls.length, 1);
   fixture.scope.remove = fixture.apply;
   pending.resolve([]);
   await fixture.settle();
-  t.deepEqual(tree.rows(), []);
+  assert.deepEqual(tree.rows(), []);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'Docs', folder: false }], [{ path: 'Docs', folder: true }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'Docs', folder: false }], [{ path: 'Docs', folder: true }]]);
 });
 
-test.serial('Builder reconciles no-op removals from actual membership without an error', async (t) => {
+test('Builder reconciles no-op removals from actual membership without an error', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {} }, remove: () => [] });
   const tree = fixture.mount();
   tree.remove('a.md');
-  t.deepEqual(tree.rows(), []);
+  assert.deepEqual(tree.rows(), []);
   await fixture.frame();
-  t.deepEqual(tree.rows(), ['a.md']);
-  t.deepEqual(fixture.notifications, []);
+  assert.deepEqual(tree.rows(), ['a.md']);
+  assert.deepEqual(fixture.notifications, []);
   tree.remove('a.md');
   await fixture.frame();
-  t.is(fixture.calls.length, 2);
+  assert.equal(fixture.calls.length, 2);
 });
 
-test.serial('Builder restores truthful rows and emits an error after a synchronous partial failure', async (t) => {
+test('Builder restores truthful rows and emits an error after a synchronous partial failure', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} } });
   fixture.scope.remove = () => {
     delete fixture.ctx.data.context_items['a.md'];
@@ -851,17 +852,17 @@ test.serial('Builder restores truthful rows and emits an error after a synchrono
   tree.remove('a.md');
   tree.remove('b.md');
   await fixture.frame();
-  t.deepEqual(tree.rows(), ['b.md']);
-  t.is(fixture.notifications.length, 1);
-  t.is(fixture.notifications[0].details, 'save failed');
-  t.is(fixture.notifications[0].event_source, 'context_builder.tree_remove');
+  assert.deepEqual(tree.rows(), ['b.md']);
+  assert.equal(fixture.notifications.length, 1);
+  assert.equal(fixture.notifications[0].details, 'save failed');
+  assert.equal(fixture.notifications[0].event_source, 'context_builder.tree_remove');
   fixture.scope.remove = fixture.apply;
   tree.remove('b.md');
   await fixture.frame();
-  t.deepEqual(tree.rows(), []);
+  assert.deepEqual(tree.rows(), []);
 });
 
-test.serial('Builder catches asynchronous failures without dropping later queued requests', async (t) => {
+test('Builder catches asynchronous failures without dropping later queued requests', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} }, remove: () => pending.promise });
   const tree = fixture.mount();
@@ -872,31 +873,31 @@ test.serial('Builder catches asynchronous failures without dropping later queued
   fixture.scope.remove = fixture.apply;
   pending.reject(new Error('remove rejected'));
   await fixture.settle();
-  t.deepEqual(tree.rows(), ['a.md']);
-  t.is(fixture.notifications.length, 1);
-  t.is(fixture.notifications[0].details, 'remove rejected');
+  assert.deepEqual(tree.rows(), ['a.md']);
+  assert.equal(fixture.notifications.length, 1);
+  assert.equal(fixture.notifications[0].details, 'remove rejected');
   await fixture.frame();
-  t.deepEqual(fixture.calls[1], [{ path: 'b.md', folder: false }]);
-  t.deepEqual(tree.rows(), ['a.md']);
+  assert.deepEqual(fixture.calls[1], [{ path: 'b.md', folder: false }]);
+  assert.deepEqual(tree.rows(), ['a.md']);
 });
 
-test.serial('Builder disposal flushes accepted requests without rendering a disposed tree', async (t) => {
+test('Builder disposal flushes accepted requests without rendering a disposed tree', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} } });
   const tree = fixture.mount();
   tree.remove('a.md');
   tree.remove('b.md');
   const render_count = tree.snapshots.length;
   tree.dispose();
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
   await fixture.settle();
   fixture.events.emit('context:updated', { item_key: 'Current' });
   await fixture.frame();
-  t.is(fixture.calls.length, 1);
-  t.is(tree.snapshots.length, render_count);
-  t.is(tree.container.listeners.size, 0);
+  assert.equal(fixture.calls.length, 1);
+  assert.equal(tree.snapshots.length, render_count);
+  assert.equal(tree.container.listeners.size, 0);
 });
 
-test.serial('Builder handoff shares pending state and updates only the replacement tree', async (t) => {
+test('Builder handoff shares pending state and updates only the replacement tree', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {}, 'c.md': {} }, remove: () => pending.promise });
   const old_tree = fixture.mount();
@@ -906,17 +907,17 @@ test.serial('Builder handoff shares pending state and updates only the replaceme
   old_tree.dispose();
   const old_render_count = old_tree.snapshots.length;
   const new_tree = fixture.mount();
-  t.deepEqual(new_tree.rows(), ['c.md']);
+  assert.deepEqual(new_tree.rows(), ['c.md']);
   fixture.scope.remove = fixture.apply;
   pending.resolve(fixture.apply(fixture.calls[0]));
   await fixture.settle();
   await fixture.frame();
-  t.deepEqual(new_tree.rows(), ['c.md']);
-  t.is(fixture.calls.length, 2);
-  t.is(old_tree.snapshots.length, old_render_count);
+  assert.deepEqual(new_tree.rows(), ['c.md']);
+  assert.equal(fixture.calls.length, 2);
+  assert.equal(old_tree.snapshots.length, old_render_count);
 });
 
-test.serial('Builder disposal during an in-flight batch still commits the remaining queue', async (t) => {
+test('Builder disposal during an in-flight batch still commits the remaining queue', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} }, remove: () => pending.promise });
   const tree = fixture.mount();
@@ -928,39 +929,39 @@ test.serial('Builder disposal during an in-flight batch still commits the remain
   pending.resolve(fixture.apply(fixture.calls[0]));
   await fixture.settle();
   await fixture.frame();
-  t.is(fixture.calls.length, 2);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), []);
+  assert.equal(fixture.calls.length, 2);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), []);
 });
 
-test.serial('Builder trees share one queue per Context but isolate distinct Context objects', async (t) => {
+test('Builder trees share one queue per Context but isolate distinct Context objects', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} } });
   const first_tree = fixture.mount();
   const second_tree = fixture.mount();
   const other_scope = fixture.create_context();
   const other_tree = fixture.mount(other_scope);
   first_tree.remove('a.md');
-  t.deepEqual(second_tree.rows(), ['b.md']);
-  t.deepEqual(other_tree.rows(), ['a.md', 'b.md']);
+  assert.deepEqual(second_tree.rows(), ['b.md']);
+  assert.deepEqual(other_tree.rows(), ['a.md', 'b.md']);
   second_tree.remove('b.md');
   first_tree.dispose();
-  t.is(fixture.calls.length, 0);
+  assert.equal(fixture.calls.length, 0);
   await fixture.frame();
-  t.is(fixture.calls.length, 1);
-  t.deepEqual(second_tree.rows(), []);
-  t.deepEqual(other_scope.calls, []);
+  assert.equal(fixture.calls.length, 1);
+  assert.deepEqual(second_tree.rows(), []);
+  assert.deepEqual(other_scope.calls, []);
 });
 
-test.serial('Builder ignores a stale menu callback after the owning tree is disposed', async (t) => {
+test('Builder ignores a stale menu callback after the owning tree is disposed', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {} } });
   const tree = fixture.mount();
   const menu = tree.menu('a.md');
   tree.dispose();
   menu.on_remove();
   await fixture.frame();
-  t.deepEqual(fixture.calls, []);
+  assert.deepEqual(fixture.calls, []);
 });
 
-test.serial('Core inline and menu controls both protect branches with inherited descendants', async (t) => {
+test('Core inline and menu controls both protect branches with inherited descendants', async (t) => {
   const fixture = create_removal_fixture(t, { items: {
     'Notes/a.md': {}, 'Notes/a.md#Shared': { from_named_context: 'Shared' },
   } });
@@ -971,31 +972,31 @@ test.serial('Core inline and menu controls both protect branches with inherited 
   tree.remove('Notes/a.md');
   tree.remove('Notes/a.md#Shared');
   const menu = tree.menu('Notes/a.md');
-  t.true(menu.remove_disabled);
-  t.false(await context_item_remove.call(menu.context_item, menu));
+  assert.equal(menu.remove_disabled, true);
+  assert.equal(await context_item_remove.call(menu.context_item, menu), false);
   // Even a direct callback cannot bypass the same disabled inline control.
   menu.on_remove();
   await fixture.frame();
-  t.deepEqual(fixture.calls, []);
-  t.is(notices.length, 5);
-  t.is(notices[0].named_context_name, 'Shared');
+  assert.deepEqual(fixture.calls, []);
+  assert.equal(notices.length, 5);
+  assert.equal(notices[0].named_context_name, 'Shared');
 });
 
-test.serial('Pro permits the same inherited row through inline and menu removal', async (t) => {
+test('Pro permits the same inherited row through inline and menu removal', async (t) => {
   const fixture = create_removal_fixture(t, { is_pro: true, items: {
     'Notes/a.md': { from_named_context: 'Shared' }, 'Notes/b.md': { from_folder: 'Notes' },
   } });
   const tree = fixture.mount();
   const menu = tree.menu('Notes/a.md');
-  t.false(menu.remove_disabled);
+  assert.equal(menu.remove_disabled, false);
   await context_item_remove.call(menu.context_item, menu);
   tree.remove('Notes/b.md');
-  t.deepEqual(tree.rows(), []);
+  assert.deepEqual(tree.rows(), []);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'Notes/a.md', folder: false }, { path: 'Notes/b.md', folder: false }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'Notes/a.md', folder: false }, { path: 'Notes/b.md', folder: false }]]);
 });
 
-test.serial('Builder lazy expansion and show-more cannot redisplay an in-flight target', async (t) => {
+test('Builder lazy expansion and show-more cannot redisplay an in-flight target', async (t) => {
   const pending = create_pending_mutation();
   const items = Object.fromEntries(Array.from({ length: 125 }, (_, index) => [
     `Docs/${String(index).padStart(3, '0')}.md`, {},
@@ -1008,69 +1009,69 @@ test.serial('Builder lazy expansion and show-more cannot redisplay an in-flight 
   tree.click('.sc-context-builder-tree-show-more');
   tree.click('.sc-context-builder-tree-toggle-all');
   tree.click('.sc-context-builder-tree-toggle-all');
-  t.false(tree.rows().includes('Docs/000.md'));
-  t.true(tree.rows().includes('Docs/124.md'));
+  assert.equal(tree.rows().includes('Docs/000.md'), false);
+  assert.equal(tree.rows().includes('Docs/124.md'), true);
   fixture.events.emit('context:updated', { item_key: 'Current' });
   await fixture.frame();
-  t.false(tree.rows().includes('Docs/000.md'));
+  assert.equal(tree.rows().includes('Docs/000.md'), false);
   pending.resolve(fixture.apply(fixture.calls[0]));
   await fixture.settle();
-  t.false(tree.rows().includes('Docs/000.md'));
+  assert.equal(tree.rows().includes('Docs/000.md'), false);
 });
 
-test.serial('Builder retains the external prefix when removing a structural relative external folder', async (t) => {
+test('Builder retains the external prefix when removing a structural relative external folder', async (t) => {
   const fixture = create_removal_fixture(t, { is_pro: true, items: {
     'external:../repo/docs/a.md': {}, 'external:../repo/docs/b.md': {}, 'docs/keep.md': {},
   } });
   const tree = fixture.mount();
   tree.remove('external:../repo/docs');
-  t.deepEqual(tree.snapshots.at(-1), ['docs/keep.md']);
+  assert.deepEqual(tree.snapshots.at(-1), ['docs/keep.md']);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'external:../repo/docs', folder: true }]]);
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), ['docs/keep.md']);
+  assert.deepEqual(fixture.calls, [[{ path: 'external:../repo/docs', folder: true }]]);
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), ['docs/keep.md']);
 });
 
-test.serial('Builder accepts separate batches across frames without requiring one human-click batch', async (t) => {
+test('Builder accepts separate batches across frames without requiring one human-click batch', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} } });
   const tree = fixture.mount();
   tree.remove('a.md');
   await fixture.frame();
   tree.remove('b.md');
-  t.deepEqual(tree.rows(), []);
+  assert.deepEqual(tree.rows(), []);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }], [{ path: 'b.md', folder: false }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }], [{ path: 'b.md', folder: false }]]);
 });
 
-test.serial('Builder queues removals through the scheduler timeout fallback', async (t) => {
+test('Builder queues removals through the scheduler timeout fallback', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'a.md': {}, 'b.md': {} } });
   delete globalThis.requestAnimationFrame;
   delete globalThis.cancelAnimationFrame;
   const tree = fixture.mount();
   tree.remove('a.md');
   tree.remove('b.md');
-  t.is(fixture.calls.length, 0);
-  t.true(await wait_for(() => fixture.calls.length === 1));
-  t.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
-  t.deepEqual(tree.rows(), []);
+  assert.equal(fixture.calls.length, 0);
+  assert.equal(await wait_for(() => fixture.calls.length === 1), true);
+  assert.deepEqual(fixture.calls, [[{ path: 'a.md', folder: false }, { path: 'b.md', folder: false }]]);
+  assert.deepEqual(tree.rows(), []);
 });
 
-test.serial('Builder reports an asynchronous failure after disposal and restores a replacement tree', async (t) => {
+test('Builder reports an asynchronous failure after disposal and restores a replacement tree', async (t) => {
   const pending = create_pending_mutation();
   const fixture = create_removal_fixture(t, { items: { 'a.md': {} }, remove: () => pending.promise });
   const old_tree = fixture.mount();
   old_tree.remove('a.md');
   old_tree.dispose();
   const new_tree = fixture.mount();
-  t.deepEqual(new_tree.rows(), []);
+  assert.deepEqual(new_tree.rows(), []);
   pending.reject(new Error('late failure'));
   await fixture.settle();
-  t.deepEqual(new_tree.rows(), ['a.md']);
-  t.is(fixture.notifications.length, 1);
-  t.is(fixture.notifications[0].details, 'late failure');
+  assert.deepEqual(new_tree.rows(), ['a.md']);
+  assert.equal(fixture.notifications.length, 1);
+  assert.equal(fixture.notifications[0].details, 'late failure');
 });
 
 
-test.serial('Builder item labels delegate to the host and retain direct opening when no host is supplied', async (t) => {
+test('Builder item labels delegate to the host and retain direct opening when no host is supplied', async (t) => {
   const fixture = create_builder_fixture(t);
   const item = fixture.ctx.context_items.filter()[0];
   fixture.ctx.context_items.filter = () => [item];
@@ -1081,16 +1082,16 @@ test.serial('Builder item labels delegate to the host and retain direct opening 
   });
   const event = await tree.dispatch('click', { target: tree.querySelector('.sc-context-builder-tree-name[data-item-key]'), ctrlKey: true });
   await fixture.settle();
-  t.deepEqual(received, [{ context_item: item, event }]);
-  t.false(fixture.calls.some((call) => call[0] === 'source'));
+  assert.deepEqual(received, [{ context_item: item, event }]);
+  assert.equal(fixture.calls.some((call) => call[0] === 'source'), false);
   const direct = fixture.doc.body.createDiv();
   post_process.call(fixture.smart_view, fixture.ctx, direct);
   const direct_event = await direct.dispatch('click', { target: direct.querySelector('.sc-context-builder-tree-name[data-item-key]') });
   await fixture.settle();
-  t.deepEqual(fixture.calls.at(-1), ['source', 'a.md', direct_event]);
+  assert.deepEqual(fixture.calls.at(-1), ['source', 'a.md', direct_event]);
 });
 
-test.serial('Builder reports host source-opening failures without mutating membership', async (t) => {
+test('Builder reports host source-opening failures without mutating membership', async (t) => {
   const fixture = create_builder_fixture(t);
   const tree = fixture.doc.body.createDiv();
   post_process.call(fixture.smart_view, fixture.ctx, tree, {
@@ -1098,12 +1099,12 @@ test.serial('Builder reports host source-opening failures without mutating membe
   });
   await tree.dispatch('click', { target: tree.querySelector('.sc-context-builder-tree-name[data-item-key]') });
   await fixture.settle();
-  t.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md']);
-  t.is(fixture.notifications.length, 1);
-  t.is(fixture.notifications[0].event_source, 'context_builder.tree_open_item');
+  assert.deepEqual(Object.keys(fixture.ctx.data.context_items), ['a.md']);
+  assert.equal(fixture.notifications.length, 1);
+  assert.equal(fixture.notifications[0].event_source, 'context_builder.tree_open_item');
 });
 
-test.serial('Builder source-menu Open uses the same host callback while other configured actions remain intact', async (t) => {
+test('Builder source-menu Open uses the same host callback while other configured actions remain intact', async (t) => {
   const fixture = create_builder_fixture(t);
   const context_item = fixture.ctx.context_items.filter()[0];
   context_item.item_ref = { key: 'a.md', env: fixture.env };
@@ -1116,7 +1117,7 @@ test.serial('Builder source-menu Open uses the same host callback while other co
     menu.addItem((item) => {
       item._action_key = 'source_open';
       item.onClick = (callback) => { open_click = callback; return item; };
-      item.onClick(() => t.fail('unmediated source open'));
+      item.onClick(() => assert.fail('unmediated source open'));
     });
     menu.addItem((item) => {
       item._action_key = 'other_action';
@@ -1131,39 +1132,39 @@ test.serial('Builder source-menu Open uses the same host callback while other co
   await tree.dispatch('contextmenu', { target: tree.querySelector('.sc-context-builder-tree-row[data-item-key]') });
   const event = { metaKey: true };
   await open_click(event);
-  t.deepEqual(received, [{ item: context_item, event }]);
-  t.is(other_click, other_action);
+  assert.deepEqual(received, [{ item: context_item, event }]);
+  assert.equal(other_click, other_action);
   tree.remove();
   await open_click(event);
-  t.is(received.length, 1);
+  assert.equal(received.length, 1);
 });
 
 
-test.serial('review rows place removal last while modal row order remains unchanged', async (t) => {
+test('review rows place removal last while modal row order remains unchanged', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'Docs/a.md': { size: 100 }, 'Docs/b.md': { size: 300 } } });
   const review = fixture.mount(fixture.scope, { surface: 'context_builder_view' });
   const modal = fixture.mount();
   for (const path of ['Docs', 'Docs/a.md']) {
     const review_row = review.row(path);
     const modal_row = modal.row(path);
-    t.true(review_row.children.at(-1).classList.contains('sc-context-builder-tree-remove'));
-    t.true(modal_row.children[1].classList.contains('sc-context-builder-tree-remove'));
-    t.is(review_row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), path);
-    t.is(modal_row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), undefined);
+    assert.equal(review_row.children.at(-1).classList.contains('sc-context-builder-tree-remove'), true);
+    assert.equal(modal_row.children[1].classList.contains('sc-context-builder-tree-remove'), true);
+    assert.equal(review_row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), path);
+    assert.equal(modal_row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), undefined);
   }
   const size = review.row('Docs/a.md').querySelector('.sc-context-builder-tree-size');
-  t.is(size.textContent, '25% ');
-  t.is(size.getAttribute('title'), '25% (100 B)');
-  t.is(size.querySelector('.sc-context-builder-tree-size-bytes').textContent, '(100 B)');
-  t.is(modal.row('Docs/a.md').querySelector('.sc-context-builder-tree-size').textContent, '25% (100 B)');
+  assert.equal(size.textContent, '25% ');
+  assert.equal(size.getAttribute('title'), '25% (100 B)');
+  assert.equal(size.querySelector('.sc-context-builder-tree-size-bytes').textContent, '(100 B)');
+  assert.equal(modal.row('Docs/a.md').querySelector('.sc-context-builder-tree-size').textContent, '25% (100 B)');
   review.remove('Docs/a.md');
-  t.deepEqual(review.rows(), ['Docs', 'Docs/b.md']);
-  t.deepEqual(modal.rows(), ['Docs', 'Docs/b.md']);
+  assert.deepEqual(review.rows(), ['Docs', 'Docs/b.md']);
+  assert.deepEqual(modal.rows(), ['Docs', 'Docs/b.md']);
   await fixture.frame();
-  t.deepEqual(fixture.calls, [[{ path: 'Docs/a.md', folder: false }]]);
+  assert.deepEqual(fixture.calls, [[{ path: 'Docs/a.md', folder: false }]]);
 });
 
-test.serial('review full-path tooltips retain preview and missing-source information', (t) => {
+test('review full-path tooltips retain preview and missing-source information', (t) => {
   const fixture = create_removal_fixture(t, { items: { 'Docs/a.md': {} } });
   fixture.ctx.context_items.filter = () => [
     { key: 'Docs/a.md', data: {}, exists: true, item_ref: { key: 'Docs/a.md', env: { plugin: { app: {} } } } },
@@ -1171,8 +1172,8 @@ test.serial('review full-path tooltips retain preview and missing-source informa
   ];
   const review = fixture.mount(fixture.scope, { surface: 'context_builder_view' });
   const title = review.row('Docs/a.md').querySelector('.sc-context-builder-tree-name').getAttribute('title');
-  t.regex(title, /^Docs\/a\.md\nHold .+ to preview$/);
-  t.is(review.row('Docs/missing.md').querySelector('.sc-context-builder-tree-name').getAttribute('title'), 'Docs/missing.md\nMissing source');
+  assert.match(title, /^Docs\/a\.md\nHold .+ to preview$/);
+  assert.equal(review.row('Docs/missing.md').querySelector('.sc-context-builder-tree-name').getAttribute('title'), 'Docs/missing.md\nMissing source');
 });
 
 for (const [key, adapter_class, surface] of [
@@ -1181,7 +1182,7 @@ for (const [key, adapter_class, surface] of [
   ['Attachments/Plan.png', ImageContextItemAdapter, 'context_builder_view'],
   ['Attachments/Plan.pdf', PdfContextItemAdapter, 'context_builder_view'],
 ]) {
-  test.serial(`Builder ${surface || 'modal'} retains excluded ${key}, links to settings, and restores its normal row after refresh`, async (t) => {
+  test(`Builder ${surface || 'modal'} retains excluded ${key}, links to settings, and restores its normal row after refresh`, async (t) => {
     const fixture = create_removal_fixture(t, { items: { [key]: {} } });
     let excluded = true;
     const settings_calls = [];
@@ -1211,45 +1212,45 @@ for (const [key, adapter_class, surface] of [
       on_ready(callback) { reveal_missing = callback; },
     });
     const row = tree.row(key);
-    t.truthy(row);
-    t.true(row.classList.contains('is-missing'));
-    t.true(row.classList.contains('is-env-excluded'));
-    t.true(row.querySelector('.sc-context-builder-tree-name').disabled);
-    t.true(reveal_missing());
+    assert.ok(row);
+    assert.equal(row.classList.contains('is-missing'), true);
+    assert.equal(row.classList.contains('is-env-excluded'), true);
+    assert.equal(row.querySelector('.sc-context-builder-tree-name').disabled, true);
+    assert.equal(reveal_missing(), true);
     const warning = tree.row(key).querySelector('.sc-context-builder-tree-env-excluded');
-    t.is(warning.type, 'button');
-    t.is(warning.textContent, 'Environment exclusion - Review');
-    t.regex(warning.getAttribute('title'), /Settings > Smart Environment > Sources/);
-    t.regex(warning.getAttribute('aria-label'), /Excluded by Smart Environment settings/);
+    assert.equal(warning.type, 'button');
+    assert.equal(warning.textContent, 'Environment exclusion - Review');
+    assert.match(warning.getAttribute('title'), /Settings > Smart Environment > Sources/);
+    assert.match(warning.getAttribute('aria-label'), /Excluded by Smart Environment settings/);
     const name = tree.row(key).querySelector('.sc-context-builder-tree-name');
     const row_children = tree.row(key).children;
     if (surface === 'context_builder_view') {
-      t.is(name.getAttribute('title'), `${key}\n${warning.getAttribute('title')}`);
-      t.true(row_children.at(-1).classList.contains('sc-context-builder-tree-remove'));
+      assert.equal(name.getAttribute('title'), `${key}\n${warning.getAttribute('title')}`);
+      assert.equal(row_children.at(-1).classList.contains('sc-context-builder-tree-remove'), true);
     } else {
-      t.is(name.getAttribute('title'), warning.getAttribute('title'));
-      t.true(row_children[1].classList.contains('sc-context-builder-tree-remove'));
+      assert.equal(name.getAttribute('title'), warning.getAttribute('title'));
+      assert.equal(row_children[1].classList.contains('sc-context-builder-tree-remove'), true);
     }
     const event = tree.click('.sc-context-builder-tree-env-excluded');
-    t.true(event.prevented);
-    t.true(event.stopped);
-    t.deepEqual(settings_calls, ['open', 'smart-environment']);
-    t.truthy(fixture.ctx.data.context_items[key]);
-    t.deepEqual(fixture.notifications, []);
+    assert.equal(event.prevented, true);
+    assert.equal(event.stopped, true);
+    assert.deepEqual(settings_calls, ['open', 'smart-environment']);
+    assert.ok(fixture.ctx.data.context_items[key]);
+    assert.deepEqual(fixture.notifications, []);
 
     excluded = false;
     fixture.events.emit('context:updated', { item_key: 'Current' });
     await fixture.frame();
-    t.false(tree.row(key).classList.contains('is-missing'));
-    t.false(tree.row(key).classList.contains('is-env-excluded'));
-    t.falsy(tree.row(key).querySelector('.sc-context-builder-tree-env-excluded'));
-    t.not(tree.row(key).querySelector('.sc-context-builder-tree-name').disabled, true);
-    t.false(reveal_missing());
-    t.deepEqual(fixture.notifications, []);
+    assert.equal(tree.row(key).classList.contains('is-missing'), false);
+    assert.equal(tree.row(key).classList.contains('is-env-excluded'), false);
+    assert.ok(!tree.row(key).querySelector('.sc-context-builder-tree-env-excluded'));
+    assert.notEqual(tree.row(key).querySelector('.sc-context-builder-tree-name').disabled, true);
+    assert.equal(reveal_missing(), false);
+    assert.deepEqual(fixture.notifications, []);
   });
 }
 
-test.serial('Builder keeps ordinary missing rows distinct from environment exclusions', (t) => {
+test('Builder keeps ordinary missing rows distinct from environment exclusions', (t) => {
   const fixture = create_removal_fixture(t, { items: { 'missing.md': {} } });
   fixture.ctx.context_items.filter = () => [{
     key: 'missing.md',
@@ -1260,14 +1261,14 @@ test.serial('Builder keeps ordinary missing rows distinct from environment exclu
   const tree = fixture.mount();
   const row = tree.row('missing.md');
 
-  t.true(row.classList.contains('is-missing'));
-  t.false(row.classList.contains('is-env-excluded'));
-  t.is(row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), 'Missing source');
-  t.is(row.querySelector('.sc-context-builder-tree-warning').getAttribute('aria-label'), 'Missing source');
-  t.falsy(row.querySelector('.sc-context-builder-tree-env-excluded'));
+  assert.equal(row.classList.contains('is-missing'), true);
+  assert.equal(row.classList.contains('is-env-excluded'), false);
+  assert.equal(row.querySelector('.sc-context-builder-tree-name').getAttribute('title'), 'Missing source');
+  assert.equal(row.querySelector('.sc-context-builder-tree-warning').getAttribute('aria-label'), 'Missing source');
+  assert.ok(!row.querySelector('.sc-context-builder-tree-env-excluded'));
 });
 
-test.serial('Builder removes an environment-excluded item without changing environment settings', async (t) => {
+test('Builder removes an environment-excluded item without changing environment settings', async (t) => {
   const fixture = create_removal_fixture(t, { items: { 'Notes/Plan.md': {} } });
   const filter = fixture.ctx.context_items.filter;
   fixture.ctx.context_items.filter = () => filter().map((item) => ({
@@ -1280,8 +1281,8 @@ test.serial('Builder removes an environment-excluded item without changing envir
   tree.remove('Notes/Plan.md');
   await fixture.frame();
 
-  t.deepEqual(fixture.calls, [[{ path: 'Notes/Plan.md', folder: false }]]);
-  t.deepEqual(fixture.ctx.data.context_items, {});
-  t.deepEqual(tree.rows(), []);
-  t.deepEqual(fixture.notifications, []);
+  assert.deepEqual(fixture.calls, [[{ path: 'Notes/Plan.md', folder: false }]]);
+  assert.deepEqual(fixture.ctx.data.context_items, {});
+  assert.deepEqual(tree.rows(), []);
+  assert.deepEqual(fixture.notifications, []);
 });

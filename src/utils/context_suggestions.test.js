@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   build_depth_suggestions,
   build_without_codeblock_depth_zero_context_items,
@@ -6,12 +7,12 @@ import {
   round_up_context_estimate,
 } from './context_suggestions.js';
 
-test('build_depth_suggestions returns empty list when no items are provided', (t) => {
-  t.deepEqual(build_depth_suggestions([]), []);
-  t.deepEqual(build_depth_suggestions(null), []);
+test('build_depth_suggestions returns empty list when no items are provided', () => {
+  assert.deepEqual(build_depth_suggestions([]), []);
+  assert.deepEqual(build_depth_suggestions(null), []);
 });
 
-test('build_depth_suggestions tracks inlinks separately per depth without duplicating depth 0', (t) => {
+test('build_depth_suggestions tracks inlinks separately per depth without duplicating depth 0', () => {
   const ctx_items = [
     { data: { d: 0, inlink: false }, size: 10 },
     { data: { d: 1, inlink: true }, size: 5 },
@@ -28,17 +29,17 @@ test('build_depth_suggestions tracks inlinks separately per depth without duplic
     (item) => item.d === 1 && item.include_inlinks === true,
   );
 
-  t.is(depth_0_suggestions.length, 1);
-  t.is(depth_0_suggestions[0].count, 1);
-  t.is(depth_0_suggestions[0].variant, 'outlinks_only');
+  assert.equal(depth_0_suggestions.length, 1);
+  assert.equal(depth_0_suggestions[0].count, 1);
+  assert.equal(depth_0_suggestions[0].variant, 'outlinks_only');
 
-  t.is(depth_1_outlinks.count, 2);
-  t.is(depth_1_inlinks.count, 3);
-  t.is(depth_1_outlinks.size, 30);
-  t.is(depth_1_inlinks.size, 35);
+  assert.equal(depth_1_outlinks.count, 2);
+  assert.equal(depth_1_inlinks.count, 3);
+  assert.equal(depth_1_outlinks.size, 30);
+  assert.equal(depth_1_inlinks.size, 35);
 });
 
-test('build_depth_suggestions adds a depth 0 without-codeblock option when it changes the result', (t) => {
+test('build_depth_suggestions adds a depth 0 without-codeblock option when it changes the result', () => {
   const ctx_items = [
     { key: 'root.md', data: { d: 0, inlink: false }, size: 10 },
     { key: 'extra.md', data: { d: 0, inlink: false }, size: 20 },
@@ -74,17 +75,17 @@ test('build_depth_suggestions adds a depth 0 without-codeblock option when it ch
   const suggestions = build_depth_suggestions(ctx_items, { raw_context_items });
   const depth_0_suggestions = suggestions.filter((item) => item.d === 0);
 
-  t.deepEqual(
+  assert.deepEqual(
     depth_0_suggestions.map((item) => item.variant),
     ['outlinks_only', 'without_codeblock'],
   );
-  t.is(depth_0_suggestions[0].count, 2);
-  t.is(depth_0_suggestions[0].size, 30);
-  t.is(depth_0_suggestions[1].count, 1);
-  t.is(depth_0_suggestions[1].size, 10);
+  assert.equal(depth_0_suggestions[0].count, 2);
+  assert.equal(depth_0_suggestions[0].size, 30);
+  assert.equal(depth_0_suggestions[1].count, 1);
+  assert.equal(depth_0_suggestions[1].size, 10);
 });
 
-test('build_without_codeblock_depth_zero_context_items restores base depth metadata', (t) => {
+test('build_without_codeblock_depth_zero_context_items restores base depth metadata', () => {
   const raw_context_items = [
     {
       key: 'root.md',
@@ -107,7 +108,7 @@ test('build_without_codeblock_depth_zero_context_items restores base depth metad
 
   const context_items = build_without_codeblock_depth_zero_context_items(raw_context_items);
 
-  t.deepEqual(context_items, {
+  assert.deepEqual(context_items, {
     'root.md': {
       key: 'root.md',
       d: 0,
@@ -117,13 +118,13 @@ test('build_without_codeblock_depth_zero_context_items restores base depth metad
   });
 });
 
-test('context estimate rounding always rounds up to 500 or 1000', (t) => {
-  t.is(round_up_context_estimate(867), 1000);
-  t.is(format_context_estimate(867), '1K');
+test('context estimate rounding always rounds up to 500 or 1000', () => {
+  assert.equal(round_up_context_estimate(867), 1000);
+  assert.equal(format_context_estimate(867), '1K');
 
-  t.is(round_up_context_estimate(1103), 1500);
-  t.is(format_context_estimate(1103), '1.5K');
+  assert.equal(round_up_context_estimate(1103), 1500);
+  assert.equal(format_context_estimate(1103), '1.5K');
 
-  t.is(round_up_context_estimate(10001), 11000);
-  t.is(format_context_estimate(10001), '11K');
+  assert.equal(round_up_context_estimate(10001), 11000);
+  assert.equal(format_context_estimate(10001), '11K');
 });

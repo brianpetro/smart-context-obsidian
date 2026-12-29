@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   format_byte_count,
   format_context_estimate,
@@ -27,7 +28,7 @@ function build_context(params = {}) {
   };
 }
 
-test('uses cached expanded group counts without rehydrating ContextItems', (t) => {
+test('uses cached expanded group counts without rehydrating ContextItems', () => {
   const ctx = build_context({
     context_items_data: {
       Folder: { key: 'Folder', folder: true, group_items_ct: 8 },
@@ -47,14 +48,14 @@ test('uses cached expanded group counts without rehydrating ContextItems', (t) =
 
   const summary = get_context_summary(ctx);
 
-  t.is(summary.selection_count, 3);
-  t.is(summary.source_count, 12);
-  t.true(summary.source_count_known);
-  t.is(summary.estimated_text_chars, 500);
-  t.is(summary.estimated_tokens, 125);
+  assert.equal(summary.selection_count, 3);
+  assert.equal(summary.source_count, 12);
+  assert.equal(summary.source_count_known, true);
+  assert.equal(summary.estimated_text_chars, 500);
+  assert.equal(summary.estimated_tokens, 125);
 });
 
-test('keeps direct media bytes out of text character estimates', (t) => {
+test('keeps direct media bytes out of text character estimates', () => {
   const ctx = build_context({
     context_items_data: {
       'note.md': { key: 'note.md', size: 1200 },
@@ -65,13 +66,13 @@ test('keeps direct media bytes out of text character estimates', (t) => {
 
   const summary = get_context_summary(ctx);
 
-  t.is(summary.estimated_text_chars, 1200);
-  t.is(summary.estimated_tokens, 300);
-  t.is(summary.media_count, 2);
-  t.is(summary.media_bytes, 6144);
+  assert.equal(summary.estimated_text_chars, 1200);
+  assert.equal(summary.estimated_tokens, 300);
+  assert.equal(summary.media_count, 2);
+  assert.equal(summary.media_bytes, 6144);
 });
 
-test('counts missing sources, exclusions, and relevant pending updates', (t) => {
+test('counts missing sources, exclusions, and relevant pending updates', () => {
   const ctx = build_context({
     context_items_data: {
       'a.md': { key: 'a.md', size: 100 },
@@ -89,12 +90,12 @@ test('counts missing sources, exclusions, and relevant pending updates', (t) => 
 
   const summary = get_context_summary(ctx);
 
-  t.is(summary.missing_count, 1);
-  t.is(summary.exclusion_count, 1);
-  t.is(summary.pending_update_count, 1);
+  assert.equal(summary.missing_count, 1);
+  assert.equal(summary.exclusion_count, 1);
+  assert.equal(summary.pending_update_count, 1);
 });
 
-test('observed named-context warnings clear when the named context exists', (t) => {
+test('observed named-context warnings clear when the named context exists', () => {
   const ctx = build_context({
     context_items_data: {
       Shared: { key: 'Shared', named_context: true },
@@ -108,10 +109,10 @@ test('observed named-context warnings clear when the named context exists', (t) 
     observed_missing_keys: ['Shared'],
   });
 
-  t.is(summary.missing_count, 0);
+  assert.equal(summary.missing_count, 0);
 });
 
-test('reports folder selections whose resolved contents were truncated', (t) => {
+test('reports folder selections whose resolved contents were truncated', () => {
   const ctx = build_context({
     context_items_data: {
       'external:../repo': {
@@ -126,11 +127,11 @@ test('reports folder selections whose resolved contents were truncated', (t) => 
 
   const summary = get_context_summary(ctx);
 
-  t.is(summary.truncated_selection_count, 1);
-  t.is(summary.source_count, 1000);
+  assert.equal(summary.truncated_selection_count, 1);
+  assert.equal(summary.source_count, 1000);
 });
 
-test('marks source count unknown when a group has no cached item count', (t) => {
+test('marks source count unknown when a group has no cached item count', () => {
   const ctx = build_context({
     context_items_data: {
       Folder: { key: 'Folder', folder: true },
@@ -140,19 +141,19 @@ test('marks source count unknown when a group has no cached item count', (t) => 
 
   const summary = get_context_summary(ctx);
 
-  t.is(summary.selection_count, 2);
-  t.is(summary.source_count, 2);
-  t.false(summary.source_count_known);
+  assert.equal(summary.selection_count, 2);
+  assert.equal(summary.source_count, 2);
+  assert.equal(summary.source_count_known, false);
 });
 
-test('formats estimates and bytes independently', (t) => {
-  t.is(format_context_estimate(867), '867');
-  t.is(format_context_estimate(1100), '1.1K');
-  t.is(format_context_estimate(12000), '12K');
-  t.is(format_byte_count(1536), '1.5 KB');
+test('formats estimates and bytes independently', () => {
+  assert.equal(format_context_estimate(867), '867');
+  assert.equal(format_context_estimate(1100), '1.1K');
+  assert.equal(format_context_estimate(12000), '12K');
+  assert.equal(format_byte_count(1536), '1.5 KB');
 });
 
-test('uses tree-resolved items for exact grouped source and size summaries', (t) => {
+test('uses tree-resolved items for exact grouped source and size summaries', () => {
   const ctx = build_context({
     context_items_data: {
       Folder: { key: 'Folder', folder: true, group_items_ct: 2 },
@@ -166,11 +167,11 @@ test('uses tree-resolved items for exact grouped source and size summaries', (t)
     ],
   });
 
-  t.is(summary.selection_count, 1);
-  t.is(summary.source_count, 2);
-  t.true(summary.source_count_known);
-  t.is(summary.estimated_text_chars, 400);
-  t.is(summary.estimated_tokens, 100);
-  t.is(summary.media_count, 1);
-  t.is(summary.media_bytes, 2048);
+  assert.equal(summary.selection_count, 1);
+  assert.equal(summary.source_count, 2);
+  assert.equal(summary.source_count_known, true);
+  assert.equal(summary.estimated_text_chars, 400);
+  assert.equal(summary.estimated_tokens, 100);
+  assert.equal(summary.media_count, 1);
+  assert.equal(summary.media_bytes, 2048);
 });

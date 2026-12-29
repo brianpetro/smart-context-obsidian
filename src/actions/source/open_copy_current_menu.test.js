@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   action_scope,
   build_copy_menu,
@@ -46,7 +47,7 @@ function create_menu() {
   };
 }
 
-test('copy-current ribbon resolves only launcher params', (t) => {
+test('copy-current ribbon resolves only launcher params', () => {
   const click_event = {
     clientX: 12,
     clientY: 34,
@@ -79,32 +80,32 @@ test('copy-current ribbon resolves only launcher params', (t) => {
     click_event,
   });
 
-  t.is(params.plugin, plugin);
-  t.is(params.source_path, 'Current.md');
-  t.is(params.markdown, '# Current');
-  t.is(params.click_event, click_event);
-  t.false(Object.prototype.hasOwnProperty.call(params, 'mode'));
-  t.false(Object.prototype.hasOwnProperty.call(params, 'max_depth'));
-  t.false(Object.prototype.hasOwnProperty.call(params, 'with_media'));
+  assert.equal(params.plugin, plugin);
+  assert.equal(params.source_path, 'Current.md');
+  assert.equal(params.markdown, '# Current');
+  assert.equal(params.click_event, click_event);
+  assert.equal(Object.prototype.hasOwnProperty.call(params, 'mode'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(params, 'max_depth'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(params, 'with_media'), false);
 });
 
-test('copy-current ribbon belongs to the menu launcher action', (t) => {
-  t.deepEqual(action_scope, {
+test('copy-current ribbon belongs to the menu launcher action', () => {
+  assert.deepEqual(action_scope, {
     type: 'collection',
     collection_key: 'smart_sources',
   });
 
   const spec = ribbon_icons.copy_context;
-  t.is(spec.icon_name, 'smart-copy-note');
-  t.is(spec.description, 'Smart Context: Copy current');
-  t.false(spec.description.toLowerCase().includes('depth'));
-  t.is(typeof spec.register_when, 'function');
-  t.is(typeof spec.params, 'function');
-  t.is(typeof spec.when, 'function');
-  t.is(spec.get_scope, undefined);
+  assert.equal(spec.icon_name, 'smart-copy-note');
+  assert.equal(spec.description, 'Smart Context: Copy current');
+  assert.equal(spec.description.toLowerCase().includes('depth'), false);
+  assert.equal(typeof spec.register_when, 'function');
+  assert.equal(typeof spec.params, 'function');
+  assert.equal(typeof spec.when, 'function');
+  assert.equal(spec.get_scope, undefined);
 });
 
-test('copy-current ribbon remains available without a current source', (t) => {
+test('copy-current ribbon remains available without a current source', () => {
   const app = {};
   const env = {
     obsidian_app: app,
@@ -132,30 +133,30 @@ test('copy-current ribbon remains available without a current source', (t) => {
     },
   };
 
-  t.true(spec.when({
+  assert.equal(spec.when({
     ...base_ctx,
     params: {
       ...base_ctx.params,
       source_path: '',
     },
-  }));
-  t.true(spec.when({
+  }), true);
+  assert.equal(spec.when({
     ...base_ctx,
     params: {
       ...base_ctx.params,
       source_path: 'Current.md',
     },
-  }));
-  t.false(spec.when({
+  }), true);
+  assert.equal(spec.when({
     ...base_ctx,
     params: {
       ...base_ctx.params,
       source_path: 'Unsupported.pdf',
     },
-  }));
+  }), false);
 });
 
-test('build_copy_menu uses the temporary Smart Context as exact depth-menu scope', (t) => {
+test('build_copy_menu uses the temporary Smart Context as exact depth-menu scope', () => {
   const calls = [];
   const menu = {
     items: [],
@@ -174,8 +175,8 @@ test('build_copy_menu uses the temporary Smart Context as exact depth-menu scope
     },
   };
 
-  t.is(build_copy_menu(ctx, menu), menu);
-  t.deepEqual(calls, [
+  assert.equal(build_copy_menu(ctx, menu), menu);
+  assert.deepEqual(calls, [
     {
       menu_key: 'smart_context:copy_depth_menu',
       provided_menu: menu,
@@ -185,7 +186,7 @@ test('build_copy_menu uses the temporary Smart Context as exact depth-menu scope
   ]);
 });
 
-test('no-current-source menu explains the disabled copy state and opens Builder', (t) => {
+test('no-current-source menu explains the disabled copy state and opens Builder', () => {
   const calls = [];
   const opened_context = {
     key: 'new-context',
@@ -202,10 +203,10 @@ test('no-current-source menu explains the disabled copy state and opens Builder'
   };
   const menu = create_menu();
 
-  t.is(build_no_current_source_menu(env, menu, {
+  assert.equal(build_no_current_source_menu(env, menu, {
     event_source: 'ribbon:smart-context:copy_context',
   }), menu);
-  t.deepEqual(menu.items.map((item) => ({
+  assert.deepEqual(menu.items.map((item) => ({
     title: item.title,
     icon: item.icon,
     disabled: item.disabled,
@@ -231,8 +232,8 @@ test('no-current-source menu explains the disabled copy state and opens Builder'
     },
   ]);
 
-  t.is(menu.items[2].on_click(), opened_context);
-  t.deepEqual(calls, [
+  assert.equal(menu.items[2].on_click(), opened_context);
+  assert.deepEqual(calls, [
     {
       event_source:
         'ribbon:smart-context:copy_context:open_builder',
@@ -240,7 +241,7 @@ test('no-current-source menu explains the disabled copy state and opens Builder'
   ]);
 });
 
-test('copy menu uses pointer coordinates and ribbon geometry fallback', (t) => {
+test('copy menu uses pointer coordinates and ribbon geometry fallback', () => {
   const calls = [];
   const pointer_event = {
     clientX: 12,
@@ -264,12 +265,12 @@ test('copy menu uses pointer coordinates and ribbon geometry fallback', (t) => {
   };
 
   const pointer_position = get_copy_menu_position(pointer_event);
-  t.deepEqual(pointer_position, {
+  assert.deepEqual(pointer_position, {
     x: 5,
     y: 25,
   });
-  t.true(show_copy_menu(menu, pointer_event, pointer_position));
-  t.deepEqual(calls, [
+  assert.equal(show_copy_menu(menu, pointer_event, pointer_position), true);
+  assert.deepEqual(calls, [
     {
       type: 'mouse',
       event: pointer_event,
@@ -284,8 +285,8 @@ test('copy menu uses pointer coordinates and ribbon geometry fallback', (t) => {
   };
   const keyboard_position = get_copy_menu_position(keyboard_click);
 
-  t.true(show_copy_menu(menu, keyboard_click, keyboard_position));
-  t.deepEqual(calls, [
+  assert.equal(show_copy_menu(menu, keyboard_click, keyboard_position), true);
+  assert.deepEqual(calls, [
     {
       type: 'position',
       position: {

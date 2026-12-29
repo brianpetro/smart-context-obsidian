@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { ComponentsLoader } from 'smart-environment/loaders/components_loader.js';
 import { Menu } from 'obsidian';
@@ -29,46 +30,46 @@ function capture_source_menu(t) {
     return this;
   };
   Menu.prototype.showAtPosition = (next_position) => { position = next_position; };
-  t.teardown(() => {
+  t.after(() => {
     Menu.prototype.addItem = original_add;
     Menu.prototype.showAtPosition = original_show;
   });
   return { entries, get position() { return position; } };
 }
 
-test.serial('review Add sources menu opens the canonical modal in the configured mode', async (t) => {
+test('review Add sources menu opens the canonical modal in the configured mode', async (t) => {
   const fixture = create_builder_fixture(t, { is_pro: true });
   const menu = capture_source_menu(t);
   const container = await mount_builder(fixture, { surface: 'context_builder_view' });
   const group = container.querySelector('.sc-context-builder-source-modes');
   const buttons = group.querySelectorAll('button');
-  t.is(group.getAttribute('role'), 'group');
-  t.is(group.parentElement.parentElement, container.querySelector('.sc-context-builder-view-meta'));
-  t.deepEqual(buttons.map((button) => button.textContent), ['Add sources']);
-  t.is(buttons[0].getAttribute('aria-haspopup'), 'menu');
-  t.is(buttons[0].getAttribute('aria-selected'), undefined);
-  t.false(buttons[0].disabled);
+  assert.equal(group.getAttribute('role'), 'group');
+  assert.equal(group.parentElement.parentElement, container.querySelector('.sc-context-builder-view-meta'));
+  assert.deepEqual(buttons.map((button) => button.textContent), ['Add sources']);
+  assert.equal(buttons[0].getAttribute('aria-haspopup'), 'menu');
+  assert.equal(buttons[0].getAttribute('aria-selected'), undefined);
+  assert.equal(buttons[0].disabled, false);
   buttons[0].getBoundingClientRect = () => ({ left: 12, bottom: 90 });
   // Keyboard-generated clicks have no useful pointer coordinates.
   await buttons[0].dispatch('click', { detail: 0 });
-  t.deepEqual(menu.position, { x: 12, y: 90 });
-  t.deepEqual(menu.entries.map(({ title, icon }) => ({ title, icon })), [
+  assert.deepEqual(menu.position, { x: 12, y: 90 });
+  assert.deepEqual(menu.entries.map(({ title, icon }) => ({ title, icon })), [
     { title: 'Notes', icon: 'file' }, { title: 'Folders', icon: 'folder' },
   ]);
-  t.false(fixture.calls.some((call) => call[0] === 'suggestions'));
+  assert.equal(fixture.calls.some((call) => call[0] === 'suggestions'), false);
   menu.entries[1].run();
   const call = fixture.calls.at(-1);
-  t.is(call[0], 'suggestions');
-  t.is(call[1], fixture.ctx);
-  t.deepEqual(call[2], { source_mode: 'context_suggest_folders', event_source: 'context_builder_view.add' });
+  assert.equal(call[0], 'suggestions');
+  assert.equal(call[1], fixture.ctx);
+  assert.deepEqual(call[2], { source_mode: 'context_suggest_folders', event_source: 'context_builder_view.add' });
   const primary = fixture.renders.find((entry) => entry.key === 'smart_context_builder_primary_control');
   primary.params.on_add_sources();
-  t.is(fixture.calls.at(-1)[1], fixture.ctx);
-  t.is(fixture.calls.at(-1)[2].source_mode, undefined);
-  t.true(container.querySelector('.sc-context-builder-origin-undo').hidden);
+  assert.equal(fixture.calls.at(-1)[1], fixture.ctx);
+  assert.equal(fixture.calls.at(-1)[2].source_mode, undefined);
+  assert.equal(container.querySelector('.sc-context-builder-origin-undo').hidden, true);
 });
 
-test.serial('review menu preserves final configured source modes and rejects stale callbacks', async (t) => {
+test('review menu preserves final configured source modes and rejects stale callbacks', async (t) => {
   const fixture = create_builder_fixture(t, { is_pro: true });
   const menu = capture_source_menu(t);
   fixture.env.resolve_menu_actions = () => [
@@ -82,25 +83,25 @@ test.serial('review menu preserves final configured source modes and rejects sta
   const button = container.querySelector('.sc-context-builder-view-add');
   button.getBoundingClientRect = () => ({ left: 1, bottom: 2 });
   await button.dispatch('click');
-  t.deepEqual(menu.entries.map((entry) => entry.title), ['External files', 'Media']);
+  assert.deepEqual(menu.entries.map((entry) => entry.title), ['External files', 'Media']);
   menu.entries[0].run();
-  t.is(fixture.calls.at(-1)[2].source_mode, 'context_suggest_external_files');
+  assert.equal(fixture.calls.at(-1)[2].source_mode, 'context_suggest_external_files');
   const call_count = fixture.calls.length;
   disposed = true;
   menu.entries[1].run();
   await button.dispatch('click');
-  t.is(fixture.calls.length, call_count);
-  t.is(menu.entries.length, 2);
+  assert.equal(fixture.calls.length, call_count);
+  assert.equal(menu.entries.length, 2);
 });
 
-test.serial('review Add sources is disabled when there are no eligible source modes', async (t) => {
+test('review Add sources is disabled when there are no eligible source modes', async (t) => {
   const fixture = create_builder_fixture(t);
   fixture.env.resolve_menu_actions = () => [{ title: 'Hidden', disabled: true }];
   const container = await mount_builder(fixture, { surface: 'context_builder_view' });
-  t.true(container.querySelector('.sc-context-builder-view-add').disabled);
+  assert.equal(container.querySelector('.sc-context-builder-view-add').disabled, true);
 });
 
-test.serial('review uses its surface flag and ordinary CSS imports, without runtime style injection', async (t) => {
+test('review uses its surface flag and ordinary CSS imports, without runtime style injection', async (t) => {
   const fixture = create_builder_fixture(t);
   const styles = [];
   fixture.smart_view.apply_style_sheet = (style) => styles.push(style);
@@ -112,15 +113,15 @@ test.serial('review uses its surface flag and ordinary CSS imports, without runt
   ;
   const review = await render.call(fixture.smart_view, fixture.ctx, { surface: 'context_builder_view' });
   fixture.doc.body.appendChild(review);
-  t.true(review.classList.contains('sc-context-builder-view'));
-  t.is(styles.length, 0);
+  assert.equal(review.classList.contains('sc-context-builder-view'), true);
+  assert.equal(styles.length, 0);
   const modal = await render.call(fixture.smart_view, fixture.ctx, { is_disposed: () => true });
   fixture.doc.body.appendChild(modal);
-  t.false(modal.classList.contains('sc-context-builder-view'));
-  t.is(styles.length, 0);
+  assert.equal(modal.classList.contains('sc-context-builder-view'), false);
+  assert.equal(styles.length, 0);
 });
 
-test.serial('modal tabs, search, undo and refreshed origin retain their existing behavior', async (t) => {
+test('modal tabs, search, undo and refreshed origin retain their existing behavior', async (t) => {
   const fixture = create_builder_fixture(t);
   const modal = {
     origin: { kind: 'active_note', source_path: 'a.md' },
@@ -136,40 +137,40 @@ test.serial('modal tabs, search, undo and refreshed origin retain their existing
   };
   const container = await mount_builder(fixture, { modal });
   const button = container.querySelector('.sc-context-builder-source-mode');
-  t.is(container.querySelector('.sc-context-builder-source-nav').parentElement, container);
-  t.is(container.querySelector('.sc-context-builder-description-preview'), null);
-  t.is(button.getAttribute('role'), 'tab');
-  t.is(button.getAttribute('aria-selected'), 'true');
+  assert.equal(container.querySelector('.sc-context-builder-source-nav').parentElement, container);
+  assert.equal(container.querySelector('.sc-context-builder-description-preview'), null);
+  assert.equal(button.getAttribute('role'), 'tab');
+  assert.equal(button.getAttribute('aria-selected'), 'true');
   await button.dispatch('click');
-  t.is(modal.selected_mode, 'notes');
+  assert.equal(modal.selected_mode, 'notes');
   fixture.renders.find((entry) => entry.key === 'smart_context_builder_primary_control').params.on_add_sources();
-  t.true(modal.focused);
+  assert.equal(modal.focused, true);
   await container.querySelector('.sc-context-builder-origin-undo').dispatch('click');
-  t.is(container.querySelector('.sc-context-builder-origin').textContent, 'Review context');
+  assert.equal(container.querySelector('.sc-context-builder-origin').textContent, 'Review context');
   container.remove();
-  t.is(modal.refresh, null);
+  assert.equal(modal.refresh, null);
 });
 
-test.serial('shared Context rename refreshes both Builder name fields without replacing the trees', async (t) => {
+test('shared Context rename refreshes both Builder name fields without replacing the trees', async (t) => {
   const fixture = create_builder_fixture(t);
   const first = await mount_builder(fixture);
   const second = await mount_builder(fixture);
   fixture.ctx.data.name = 'Named';
   fixture.ctx.emit_event('context:named');
-  t.is(first.querySelector('input').value, 'Named');
-  t.is(second.querySelector('input').value, 'Named');
+  assert.equal(first.querySelector('input').value, 'Named');
+  assert.equal(second.querySelector('input').value, 'Named');
   const input = first.querySelector('input');
   input.focus();
   input.value = 'Editing';
   fixture.ctx.data.name = 'Renamed';
   fixture.ctx.emit_event('context:renamed');
-  t.is(first.querySelector('input'), input);
-  t.is(input.value, 'Editing');
-  t.is(second.querySelector('input').value, 'Renamed');
-  t.is(fixture.renders.filter((entry) => entry.key === 'smart_context_builder_tree').length, 2);
+  assert.equal(first.querySelector('input'), input);
+  assert.equal(input.value, 'Editing');
+  assert.equal(second.querySelector('input').value, 'Renamed');
+  assert.equal(fixture.renders.filter((entry) => entry.key === 'smart_context_builder_tree').length, 2);
 });
 
-test.serial('review component render waits for configured child components before reporting readiness', async (t) => {
+test('review component render waits for configured child components before reporting readiness', async (t) => {
   const fixture = create_builder_fixture(t);
   const pending = deferred();
   const original = fixture.env.smart_components.render_component;
@@ -181,46 +182,46 @@ test.serial('review component render waits for configured child components befor
   const rendering = render.call(fixture.smart_view, fixture.ctx, { surface: 'context_builder_view' });
   rendering.then(() => { completed = true; });
   await fixture.settle();
-  t.false(completed);
+  assert.equal(completed, false);
   pending.resolve();
   const builder = await rendering;
-  t.true(completed);
-  t.truthy(builder.querySelector('.sc-context-builder-source-mode'));
+  assert.equal(completed, true);
+  assert.ok(builder.querySelector('.sc-context-builder-source-mode'));
   fixture.doc.body.appendChild(builder);
 });
 
-test.serial('failed review initialization rejects and arranges disposal of its already-created children', async (t) => {
+test('failed review initialization rejects and arranges disposal of its already-created children', async (t) => {
   const fixture = create_builder_fixture(t);
   const original = fixture.env.smart_components.render_component;
   fixture.env.smart_components.render_component = async (key, ctx, params) => {
     if (key === 'smart_context_rules_list') throw new Error('rules failed');
     return original(key, ctx, params);
   };
-  await t.throwsAsync(() => render.call(fixture.smart_view, fixture.ctx, { surface: 'context_builder_view' }), { message: 'rules failed' });
+  await assert.rejects(() => render.call(fixture.smart_view, fixture.ctx, { surface: 'context_builder_view' }), { message: 'rules failed' });
   await new Promise((resolve) => setTimeout(resolve, 5));
-  t.is(fixture.listeners.get('context:updated').size, 0);
+  assert.equal(fixture.listeners.get('context:updated').size, 0);
 });
 
-test.serial('cancelled review initialization does not start hydration or subscriptions', async (t) => {
+test('cancelled review initialization does not start hydration or subscriptions', async (t) => {
   const fixture = create_builder_fixture(t);
   const builder = await render.call(fixture.smart_view, fixture.ctx, { surface: 'context_builder_view', is_disposed: () => true });
-  t.is(fixture.renders.length, 0);
-  t.is(fixture.listeners.get('context:updated')?.size || 0, 0);
+  assert.equal(fixture.renders.length, 0);
+  assert.equal(fixture.listeners.get('context:updated')?.size || 0, 0);
   fixture.doc.body.appendChild(builder);
 });
 
 
-test('view header is discovered as a versioned Smart View component', (t) => {
+test('view header is discovered as a versioned Smart View component', () => {
   const loader = new ComponentsLoader({ dist_dir: process.cwd() });
   loader.scan_root(fileURLToPath(new URL('../../', import.meta.url)));
-  t.true(Object.hasOwn(loader.components_config, 'smart_context_builder'));
-  t.true(Object.hasOwn(loader.components_config, 'smart_context_builder_view_header'));
-  t.true(loader.build_imports().includes('render as smart_context_builder_view_header_component'));
-  t.true(loader.build_config().includes('smart_context_builder_view_header: { render: smart_context_builder_view_header_component, version: smart_context_builder_view_header_component_version }'));
+  assert.equal(Object.hasOwn(loader.components_config, 'smart_context_builder'), true);
+  assert.equal(Object.hasOwn(loader.components_config, 'smart_context_builder_view_header'), true);
+  assert.equal(loader.build_imports().includes('render as smart_context_builder_view_header_component'), true);
+  assert.equal(loader.build_config().includes('smart_context_builder_view_header: { render: smart_context_builder_view_header_component, version: smart_context_builder_view_header_component_version }'), true);
 });
 
 
-test.serial('review composition awaits the registered header and uses the final configured render', async (t) => {
+test('review composition awaits the registered header and uses the final configured render', async (t) => {
   const fixture = create_builder_fixture(t);
   const pending = deferred();
   const original = fixture.env.smart_components.render_component;
@@ -228,8 +229,8 @@ test.serial('review composition awaits the registered header and uses the final 
   const params = { surface: 'context_builder_view', event_source: 'test.override' };
   fixture.env.smart_components.render_component = async (key, ctx, options) => {
     if (key !== 'smart_context_builder_view_header') return original(key, ctx, options);
-    t.is(ctx, fixture.ctx);
-    t.is(options.event_source, params.event_source);
+    assert.equal(ctx, fixture.ctx);
+    assert.equal(options.event_source, params.event_source);
     await pending.promise;
     header = await original(key, ctx, options);
     header.dataset.configuredOverride = 'true';
@@ -237,23 +238,23 @@ test.serial('review composition awaits the registered header and uses the final 
   };
   const rendering = render.call(fixture.smart_view, fixture.ctx, params);
   await fixture.settle();
-  t.is(fixture.renders.length, 0);
+  assert.equal(fixture.renders.length, 0);
   pending.resolve();
   const container = await rendering;
   fixture.doc.body.appendChild(container);
-  t.is(container.querySelector('.sc-context-builder-header'), header);
-  t.is(container.querySelectorAll('.sc-context-builder-source-nav').length, 1);
-  t.is(header.querySelector('.sc-context-builder-source-nav').parentElement,
+  assert.equal(container.querySelector('.sc-context-builder-header'), header);
+  assert.equal(container.querySelectorAll('.sc-context-builder-source-nav').length, 1);
+  assert.equal(header.querySelector('.sc-context-builder-source-nav').parentElement,
     header.querySelector('.sc-context-builder-view-meta'));
-  t.is(fixture.renders[0].key, 'smart_context_builder_view_header');
+  assert.equal(fixture.renders[0].key, 'smart_context_builder_view_header');
 
   fixture.renders.length = 0;
   const modal = await mount_builder(fixture);
-  t.false(fixture.renders.some(({ key }) => key === 'smart_context_builder_view_header'));
-  t.is(modal.querySelector('.sc-context-builder-description-preview'), null);
+  assert.equal(fixture.renders.some(({ key }) => key === 'smart_context_builder_view_header'), false);
+  assert.equal(modal.querySelector('.sc-context-builder-description-preview'), null);
 });
 
-test.serial('late header initialization is disposed without mounting more review children', async (t) => {
+test('late header initialization is disposed without mounting more review children', async (t) => {
   const fixture = create_builder_fixture(t);
   const pending = deferred();
   const original = fixture.env.smart_components.render_component;
@@ -268,27 +269,27 @@ test.serial('late header initialization is disposed without mounting more review
     surface: 'context_builder_view', is_disposed: () => disposed,
   });
   await fixture.settle();
-  t.truthy(header);
+  assert.ok(header);
   disposed = true;
   pending.resolve();
   const container = await rendering;
   fixture.doc.body.appendChild(container);
   await new Promise((resolve) => setTimeout(resolve, 5));
-  t.false(container.contains(header));
-  t.deepEqual(fixture.renders.map(({ key }) => key), ['smart_context_builder_view_header']);
-  t.is(fixture.listeners.get('context:updated').size, 0);
+  assert.equal(container.contains(header), false);
+  assert.deepEqual(fixture.renders.map(({ key }) => key), ['smart_context_builder_view_header']);
+  assert.equal(fixture.listeners.get('context:updated').size, 0);
 });
 
-test.serial('failed registered header rejects review initialization before hydration', async (t) => {
+test('failed registered header rejects review initialization before hydration', async (t) => {
   const fixture = create_builder_fixture(t);
   fixture.env.smart_components.render_component = async (key) => {
-    t.is(key, 'smart_context_builder_view_header');
+    assert.equal(key, 'smart_context_builder_view_header');
     throw new Error('header failed');
   };
-  await t.throwsAsync(() => render.call(fixture.smart_view, fixture.ctx, {
+  await assert.rejects(() => render.call(fixture.smart_view, fixture.ctx, {
     surface: 'context_builder_view',
   }), { message: 'header failed' });
   await new Promise((resolve) => setTimeout(resolve, 5));
-  t.is(fixture.listeners.get('context:updated')?.size || 0, 0);
-  t.is(fixture.renders.length, 0);
+  assert.equal(fixture.listeners.get('context:updated')?.size || 0, 0);
+  assert.equal(fixture.renders.length, 0);
 });

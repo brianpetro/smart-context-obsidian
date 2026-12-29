@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   build_copy_context_depth_filter,
   is_copy_context_depth_available,
@@ -93,7 +94,7 @@ function build_depth_menu_items(spec, ctx) {
   };
 }
 
-test('copy-depth availability uses the active context maximum depth', (t) => {
+test('copy-depth availability uses the active context maximum depth', () => {
   const ctx = build_context([
     { key: 'root', data: { d: 0 } },
     { key: 'out-1', data: { d: 1 } },
@@ -101,18 +102,18 @@ test('copy-depth availability uses the active context maximum depth', (t) => {
     { key: 'media-5', data: { d: 5 }, is_media: true },
   ]);
 
-  t.true(is_copy_context_depth_available(ctx, 0));
-  t.true(is_copy_context_depth_available(ctx, 1));
-  t.true(is_copy_context_depth_available(ctx, 2));
-  t.true(is_copy_context_depth_available(ctx, 3));
-  t.true(is_copy_context_depth_available(ctx, 4));
-  t.true(is_copy_context_depth_available(ctx, 5));
-  t.false(is_copy_context_depth_available(ctx, 6));
-  t.false(is_copy_context_depth_available(ctx, -1));
-  t.false(is_copy_context_depth_available(build_context(), 0));
+  assert.equal(is_copy_context_depth_available(ctx, 0), true);
+  assert.equal(is_copy_context_depth_available(ctx, 1), true);
+  assert.equal(is_copy_context_depth_available(ctx, 2), true);
+  assert.equal(is_copy_context_depth_available(ctx, 3), true);
+  assert.equal(is_copy_context_depth_available(ctx, 4), true);
+  assert.equal(is_copy_context_depth_available(ctx, 5), true);
+  assert.equal(is_copy_context_depth_available(ctx, 6), false);
+  assert.equal(is_copy_context_depth_available(ctx, -1), false);
+  assert.equal(is_copy_context_depth_available(build_context(), 0), false);
 });
 
-test('Core copy-at-depth action routes text, ZIP, and tree output through the supplied context', async (t) => {
+test('Core copy-at-depth action routes text, ZIP, and tree output through the supplied context', async () => {
   const text_calls = [];
   const zip_calls = [];
   const tree_calls = [];
@@ -153,75 +154,75 @@ test('Core copy-at-depth action routes text, ZIP, and tree output through the su
     menu_key: copy_depth_menu_key,
   });
 
-  t.true(copied);
-  t.is(text_calls.length, 1);
-  t.is(text_calls[0].event_source, event_source);
-  t.is(text_calls[0].exclusions, exclusions);
-  t.is(text_calls[0].max_depth, 2);
-  t.false(text_calls[0].include_inlinks);
-  t.false(text_calls[0].with_media);
-  t.false(Object.prototype.hasOwnProperty.call(text_calls[0], 'action_key'));
-  t.false(Object.prototype.hasOwnProperty.call(text_calls[0], 'click_args'));
-  t.false(Object.prototype.hasOwnProperty.call(text_calls[0], 'click_event'));
-  t.false(Object.prototype.hasOwnProperty.call(text_calls[0], 'menu_ctx'));
-  t.false(Object.prototype.hasOwnProperty.call(text_calls[0], 'menu_key'));
+  assert.equal(copied, true);
+  assert.equal(text_calls.length, 1);
+  assert.equal(text_calls[0].event_source, event_source);
+  assert.equal(text_calls[0].exclusions, exclusions);
+  assert.equal(text_calls[0].max_depth, 2);
+  assert.equal(text_calls[0].include_inlinks, false);
+  assert.equal(text_calls[0].with_media, false);
+  assert.equal(Object.prototype.hasOwnProperty.call(text_calls[0], 'action_key'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(text_calls[0], 'click_args'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(text_calls[0], 'click_event'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(text_calls[0], 'menu_ctx'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(text_calls[0], 'menu_key'), false);
 
   const filter = text_calls[0].filter;
-  t.true(filter({ key: 'root', data: { d: 0 } }));
-  t.true(filter({ key: 'out-2', data: { d: 2 } }));
-  t.false(filter({ key: 'out-3', data: { d: 3 } }));
-  t.false(filter({ key: 'in-1', data: { d: 1, inlink: true } }));
-  t.false(filter({ key: 'media', data: { d: 0 }, is_media: true }));
-  t.false(filter({ key: 'user-filtered', data: { d: 0 } }));
+  assert.equal(filter({ key: 'root', data: { d: 0 } }), true);
+  assert.equal(filter({ key: 'out-2', data: { d: 2 } }), true);
+  assert.equal(filter({ key: 'out-3', data: { d: 3 } }), false);
+  assert.equal(filter({ key: 'in-1', data: { d: 1, inlink: true } }), false);
+  assert.equal(filter({ key: 'media', data: { d: 0 }, is_media: true }), false);
+  assert.equal(filter({ key: 'user-filtered', data: { d: 0 } }), false);
 
-  t.true(await context_copy_at_depth.call(ctx, {
+  assert.equal(await context_copy_at_depth.call(ctx, {
     max_depth: 2,
     include_inlinks: true,
     copy_type: 'zip',
-  }));
-  t.is(zip_calls.length, 1);
-  t.true(zip_calls[0].include_inlinks);
-  t.false(Object.prototype.hasOwnProperty.call(zip_calls[0], 'with_media'));
-  t.true(zip_calls[0].filter({
+  }), true);
+  assert.equal(zip_calls.length, 1);
+  assert.equal(zip_calls[0].include_inlinks, true);
+  assert.equal(Object.prototype.hasOwnProperty.call(zip_calls[0], 'with_media'), false);
+  assert.equal(zip_calls[0].filter({
     key: 'in-1',
     data: { d: 1, inlink: true },
-  }));
-  t.true(zip_calls[0].filter({
+  }), true);
+  assert.equal(zip_calls[0].filter({
     key: 'media',
     data: { d: 2 },
     is_media: true,
-  }));
+  }), true);
 
-  t.true(await context_copy_at_depth.call(ctx, {
+  assert.equal(await context_copy_at_depth.call(ctx, {
     max_depth: 1,
     copy_type: 'tree',
-  }));
-  t.is(tree_calls.length, 1);
-  t.false(tree_calls[0].include_inlinks);
-  t.true(tree_calls[0].filter({
+  }), true);
+  assert.equal(tree_calls.length, 1);
+  assert.equal(tree_calls[0].include_inlinks, false);
+  assert.equal(tree_calls[0].filter({
     key: 'media',
     data: { d: 1 },
     is_media: true,
-  }));
-  t.false(tree_calls[0].filter({
+  }), true);
+  assert.equal(tree_calls[0].filter({
     key: 'in-1',
     data: { d: 1, inlink: true },
-  }));
+  }), false);
 
-  t.false(await context_copy_at_depth.call(ctx, {
+  assert.equal(await context_copy_at_depth.call(ctx, {
     max_depth: 1,
     copy_type: 'unsupported',
-  }));
+  }), false);
 
-  t.false(await context_copy_at_depth.call(ctx, {
+  assert.equal(await context_copy_at_depth.call(ctx, {
     max_depth: 3,
-  }));
-  t.is(text_calls.length, 1);
-  t.is(zip_calls.length, 1);
-  t.is(tree_calls.length, 1);
+  }), false);
+  assert.equal(text_calls.length, 1);
+  assert.equal(zip_calls.length, 1);
+  assert.equal(tree_calls.length, 1);
 });
 
-test('Core copy-at-depth placement exposes output submenus for both policies through depth 2', async (t) => {
+test('Core copy-at-depth placement exposes output submenus for both policies through depth 2', async () => {
   const ctx = build_context([
     { key: 'root', data: { d: 0 } },
     { key: 'out-1', data: { d: 1 } },
@@ -235,13 +236,13 @@ test('Core copy-at-depth placement exposes output submenus for both policies thr
     runs,
   } = build_depth_menu_items(spec, ctx);
 
-  t.deepEqual(copy_at_depth_action_scope, {
+  assert.deepEqual(copy_at_depth_action_scope, {
     type: 'item',
     collection_key: 'smart_contexts',
     item_arg: 'context_key',
   });
-  t.true(spec.when.call({ scope: ctx }));
-  t.deepEqual(
+  assert.equal(spec.when.call({ scope: ctx }), true);
+  assert.deepEqual(
     items.map((item) => item.title),
     [
       'Depth 0 - current note',
@@ -251,25 +252,25 @@ test('Core copy-at-depth placement exposes output submenus for both policies thr
       'Depth 2 - include backlinks',
     ],
   );
-  t.false(items.some((item) => item.title.startsWith('Depth 3')));
-  t.true(items.every((item) => item.submenu));
-  t.true(items.every((item) => !item.disabled));
-  t.true(items.every((item) => {
+  assert.equal(items.some((item) => item.title.startsWith('Depth 3')), false);
+  assert.equal(items.every((item) => item.submenu), true);
+  assert.equal(items.every((item) => !item.disabled), true);
+  assert.equal(items.every((item) => {
     return item.submenu.items.map((copy_item) => copy_item.title).join('|')
       === 'Copy text|Copy ZIP|Copy link tree'
     ;
-  }));
+  }), true);
 
   const depth_2_backlinks = items.find((item) => {
     return item.title === 'Depth 2 - include backlinks';
   });
-  t.truthy(depth_2_backlinks);
+  assert.ok(depth_2_backlinks);
   const copy_zip = depth_2_backlinks.submenu.items.find((item) => {
     return item.title === 'Copy ZIP';
   });
-  t.truthy(copy_zip);
-  t.true(await copy_zip.on_click());
-  t.deepEqual(runs, [
+  assert.ok(copy_zip);
+  assert.equal(await copy_zip.on_click(), true);
+  assert.deepEqual(runs, [
     {
       max_depth: 2,
       include_inlinks: true,
@@ -281,7 +282,7 @@ test('Core copy-at-depth placement exposes output submenus for both policies thr
     { key: 'root', data: { d: 0 } },
   ]);
   const core_only_menu = build_depth_menu_items(spec, core_only_ctx);
-  t.deepEqual(
+  assert.deepEqual(
     core_only_menu.items[0].submenu.items.map((item) => item.title),
     [
       'Copy text',
@@ -290,10 +291,10 @@ test('Core copy-at-depth placement exposes output submenus for both policies thr
   );
 });
 
-test('copy-depth filter validates depth and combines a caller filter', (t) => {
-  t.throws(
+test('copy-depth filter validates depth and combines a caller filter', () => {
+  assert.throws(
     () => build_copy_context_depth_filter({ max_depth: -1 }),
-    { instanceOf: TypeError },
+    TypeError,
   );
 
   const filter = build_copy_context_depth_filter({
@@ -304,22 +305,22 @@ test('copy-depth filter validates depth and combines a caller filter', (t) => {
     },
   });
 
-  t.true(filter({ key: 'in', data: { d: 1, inlink: true } }));
-  t.false(filter({ key: 'deep', data: { d: 2 } }));
-  t.false(filter({ key: 'skip', data: { d: 0 } }));
+  assert.equal(filter({ key: 'in', data: { d: 1, inlink: true } }), true);
+  assert.equal(filter({ key: 'deep', data: { d: 2 } }), false);
+  assert.equal(filter({ key: 'skip', data: { d: 0 } }), false);
 
   const media_filter = build_copy_context_depth_filter({
     max_depth: 1,
     include_media: true,
   });
-  t.true(media_filter({
+  assert.equal(media_filter({
     key: 'media',
     data: { d: 1 },
     is_media: true,
-  }));
+  }), true);
 });
 
-test('choose-link-depth depth-menu action opens the configured selector on the exact context', (t) => {
+test('choose-link-depth depth-menu action opens the configured selector on the exact context', () => {
   const opened = [];
   class CopyContextModal {
     constructor(ctx) {
@@ -339,16 +340,16 @@ test('choose-link-depth depth-menu action opens the configured selector on the e
   };
 
   const spec = depth_selector_menus[copy_depth_menu_key];
-  t.is(depth_selector_menus['smart_context:copy_menu'], undefined);
-  t.is(spec.title, 'Choose link depth...');
-  t.is(spec.order, -1);
-  t.true(spec.order < copy_at_depth_menus[copy_depth_menu_key].order);
-  t.true(spec.when.call({ scope: ctx }));
-  t.true(context_open_copy_depth_selector.call(ctx));
-  t.deepEqual(opened, [ctx]);
+  assert.equal(depth_selector_menus['smart_context:copy_menu'], undefined);
+  assert.equal(spec.title, 'Choose link depth...');
+  assert.equal(spec.order, -1);
+  assert.equal(spec.order < copy_at_depth_menus[copy_depth_menu_key].order, true);
+  assert.equal(spec.when.call({ scope: ctx }), true);
+  assert.equal(context_open_copy_depth_selector.call(ctx), true);
+  assert.deepEqual(opened, [ctx]);
 });
 
-test('copy-at-depth placement composes its configured variants into a submenu', (t) => {
+test('copy-at-depth placement composes its configured variants into a submenu', () => {
   const calls = [];
   const submenu = {
     items: [],
@@ -405,20 +406,20 @@ test('copy-at-depth placement composes its configured variants into a submenu', 
   };
   const spec = copy_at_depth_menus['smart_context:copy_menu'];
 
-  t.false(spec.when.call({
+  assert.equal(spec.when.call({
     ...menu_ctx,
     params: {
       ...params,
       include_copy_depth_submenu: false,
     },
-  }));
-  t.true(spec.when.call(menu_ctx));
+  }), false);
+  assert.equal(spec.when.call(menu_ctx), true);
   spec.build.call(menu_ctx);
 
-  t.is(item.title, 'Copy by depth');
-  t.is(item.icon, 'git-branch');
-  t.false(item.disabled);
-  t.deepEqual(calls, [
+  assert.equal(item.title, 'Copy by depth');
+  assert.equal(item.icon, 'git-branch');
+  assert.equal(item.disabled, false);
+  assert.deepEqual(calls, [
     {
       menu_key: copy_depth_menu_key,
       menu: submenu,

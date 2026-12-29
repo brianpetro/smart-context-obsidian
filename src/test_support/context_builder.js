@@ -91,7 +91,7 @@ export function create_builder_fixture(t, options = {}) {
     .map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
   const is_mobile = Platform.isMobile;
   Platform.isMobile = Boolean(options.mobile);
-  const doc = { activeElement: null };
+  const doc = Object.assign(new EventTarget(), { activeElement: null });
   doc.defaultView = create_element('window', doc);
   doc.createElement = (tag) => create_element(tag, doc);
   doc.body = create_element('body', doc);
@@ -183,9 +183,11 @@ export function create_builder_fixture(t, options = {}) {
   };
   function create_leaf(area) {
     const container_el = doc.body.createDiv();
+    container_el.onWindowMigrated = () => () => {};
     container_el.createDiv(); container_el.createDiv();
     const leaf = {
       area, containerEl: container_el, view: null,
+      register(callback) { container_el.disposers.push(callback); },
       async setViewState(state) {
         calls.push(['state', state]);
         if (!this.view) {
@@ -228,7 +230,7 @@ export function create_builder_fixture(t, options = {}) {
   const ctx = create_context(options.key, options.data);
   const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
   const frame = async () => { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach((fn) => fn()); await settle(); };
-  t.teardown(async () => {
+  t.after(async () => {
     for (const leaf of leaves) if (leaf.view && !leaf.view.closed) await leaf.view.onClose();
     doc.body.dispose();
     await settle();

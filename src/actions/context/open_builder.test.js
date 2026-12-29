@@ -1,10 +1,11 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   context_open_builder,
   menus,
 } from './open_builder.js';
 
-test('context_open_builder delegates to the canonical collection Builder', (t) => {
+test('context_open_builder delegates to the canonical collection Builder', () => {
   const calls = [];
   const ctx = {
     collection: {
@@ -15,11 +16,11 @@ test('context_open_builder delegates to the canonical collection Builder', (t) =
     },
   };
 
-  t.true(context_open_builder.call(ctx, {
+  assert.equal(context_open_builder.call(ctx, {
     menu_ctx: {},
     source_mode: 'context_suggest_sources',
-  }));
-  t.deepEqual(calls, [{
+  }), true);
+  assert.deepEqual(calls, [{
     received_ctx: ctx,
     params: {
       source_mode: 'context_suggest_sources',
@@ -28,15 +29,15 @@ test('context_open_builder delegates to the canonical collection Builder', (t) =
   }]);
 });
 
-test('context_open_builder fails closed without the collection Builder', (t) => {
-  t.false(context_open_builder.call({}));
+test('context_open_builder fails closed without the collection Builder', () => {
+  assert.equal(context_open_builder.call({}), false);
 });
 
-test('open action hides while the Context Builder is already open', (t) => {
+test('open action hides while the Context Builder is already open', () => {
   const menu = menus['smart_context:action_menu'];
 
-  t.true(menu.when.call({ params: {} }));
-  t.false(menu.when.call({
+  assert.equal(menu.when.call({ params: {} }), true);
+  assert.equal(menu.when.call({
     params: { surface: 'context_builder' },
-  }));
+  }), false);
 });

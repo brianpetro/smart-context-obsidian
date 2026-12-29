@@ -1,4 +1,5 @@
-import test from 'ava';
+import test from 'node:test';
+import assert from 'node:assert/strict';
 import {
   get_context_description_input_value,
   get_context_name_input_value,
@@ -7,12 +8,12 @@ import {
   resolve_name_status,
 } from './actions_utils.js';
 
-test('get_context_description_input_value normalizes stored descriptions', (t) => {
+test('get_context_description_input_value normalizes stored descriptions', () => {
   const ctx = { data: { description: '  Project evidence  ' } };
-  t.is(get_context_description_input_value(ctx), 'Project evidence');
+  assert.equal(get_context_description_input_value(ctx), 'Project evidence');
 });
 
-test('persist_context_description uses the registered update action', async (t) => {
+test('persist_context_description uses the registered update action', async () => {
   const requests = [];
   const ctx = {
     data: { description: 'Old description' },
@@ -30,13 +31,13 @@ test('persist_context_description uses the registered update action', async (t) 
     event_source: 'test.description',
   });
 
-  t.deepEqual(requests, [{
+  assert.deepEqual(requests, [{
     description: 'New description',
     event_source: 'test.description',
   }]);
 });
 
-test('persist_context_description falls back to SmartContext data', async (t) => {
+test('persist_context_description falls back to SmartContext data', async () => {
   const events = [];
   const ctx = {
     data: { description: '' },
@@ -53,9 +54,9 @@ test('persist_context_description falls back to SmartContext data', async (t) =>
     event_source: 'test.description',
   });
 
-  t.true(ctx.queued);
-  t.is(ctx.data.description, 'Reference workspace');
-  t.deepEqual(events, [{
+  assert.equal(ctx.queued, true);
+  assert.equal(ctx.data.description, 'Reference workspace');
+  assert.deepEqual(events, [{
     event_key: 'context:updated',
     payload: {
       description: 'Reference workspace',
@@ -65,7 +66,7 @@ test('persist_context_description falls back to SmartContext data', async (t) =>
   }]);
 });
 
-test('persist_context_description skips unchanged values', async (t) => {
+test('persist_context_description skips unchanged values', async () => {
   let called = false;
   const ctx = {
     data: { description: 'Reference workspace' },
@@ -80,26 +81,26 @@ test('persist_context_description skips unchanged values', async (t) => {
     input_value: '  Reference workspace  ',
   });
 
-  t.false(called);
+  assert.equal(called, false);
 });
 
-test('resolve_name_status hides label when name is empty', (t) => {
+test('resolve_name_status hides label when name is empty', () => {
   const ctx = { data: { name: '' } };
   const result = resolve_name_status(ctx, { input_value: '' });
-  t.false(result.is_saved);
-  t.is(result.label, '');
+  assert.equal(result.is_saved, false);
+  assert.equal(result.label, '');
 });
 
-test('resolve_name_status returns saved label when input matches name', (t) => {
+test('resolve_name_status returns saved label when input matches name', () => {
   const ctx = { data: { name: 'Project Alpha' } };
   const result = resolve_name_status(ctx, { input_value: 'Project Alpha' });
-  t.true(result.is_saved);
-  t.is(result.label, 'Saved');
+  assert.equal(result.is_saved, true);
+  assert.equal(result.label, 'Saved');
 });
 
-test('resolve_name_status hides label when input differs from name', (t) => {
+test('resolve_name_status hides label when input differs from name', () => {
   const ctx = { data: { name: 'Project Alpha' } };
   const result = resolve_name_status(ctx, { input_value: 'Project Beta' });
-  t.false(result.is_saved);
-  t.is(result.label, '');
+  assert.equal(result.is_saved, false);
+  assert.equal(result.label, '');
 });
