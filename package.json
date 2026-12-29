@@ -7,6 +7,7 @@
     "build": "node esbuild.js",
     "build-dev": "node --env-file=.env esbuild.js",
     "release": "node release.js",
+    "prepare-release": "node --env-file-if-exists=.env ../obsidian-smart-env/build/compile_latest_release.js",
     "test": "node --import ./test/_obsidian.mjs --test \"src/**/*.test.js\""
   },
   "repository": {
