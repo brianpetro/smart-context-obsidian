@@ -304,6 +304,8 @@ export async function post_process(ctx, container, params = {}) {
       on_resolved_items(items) {
         resolved_context_items = items;
         refresh_summary?.();
+        // Menu checks can load context items. Missing-item notices must only refresh the summary.
+        refresh_primary?.();
       },
       on_ready(callback) {
         reveal_missing_items = callback;
@@ -366,7 +368,6 @@ export async function post_process(ctx, container, params = {}) {
           : next_summary.source_count
         ;
         update_review_state();
-        refresh_primary?.();
       },
     },
   );
@@ -385,6 +386,7 @@ export async function post_process(ctx, container, params = {}) {
       get_source_count: () => source_count,
       get_menu_params: () => ({
         ...params,
+        get_context_items: () => resolved_context_items,
         modal,
         origin: modal?.origin || origin,
         include_copy_depth_submenu: false,
